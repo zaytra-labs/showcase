@@ -35,3 +35,11 @@ Projects do not depend on each other. Everything a project needs is in its folde
 2. Add `AGENTS.md`, `prompt.md` and `style.md`, and `design.html` if you have a design.
 3. Add the project to the table above.
 4. Run `node scripts/check-projects.mjs` and `node scripts/check-language.mjs`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[Apache-2.0](LICENSE). Third-party material keeps its own license: the Inter font files packed into `parallel/design.html` are under the SIL Open Font License 1.1, included in that file.
