@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem in the zaytra platform
+    url: https://github.com/zaytra-labs/zaytra/issues
+    about: Report problems with the framework, CLI or Admin in the platform repository.

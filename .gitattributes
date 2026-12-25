@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Packed pages are generated: keep them out of diffs and language statistics.
+*/design.html -diff linguist-generated
