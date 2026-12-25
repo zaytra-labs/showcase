@@ -4,7 +4,7 @@ Parallel is an issue tracker for product teams. You build it on zaytra from the 
 
 - `prompt.md` describes the product: data, access, commands, screens, states and acceptance. It has more than 11,000 lines, so never load it whole. Read the list of sections at the top, then only the section you need.
 - `style.md` is the design system, section 10 of the description. Read it before you build a screen.
-- `design.html` is the drawn design: a feature map and 17 sheets with every flow, screen state and click. It is a 4 MB packed page, so do not read its source: open it in a browser and look at the sheet of the feature you build. Its "On the screen" links lead to files that are not here. Find the screen by its name in section 11 of `prompt.md`.
+- `design.html` is the drawn design: a feature map and 17 sheets with every flow, screen state and click. It is a 4 MB packed page, so do not read its source: open it in a browser and look at the sheet of the feature you build. Find each screen by its name in section 11 of `prompt.md`.
 
 ## Order
 
