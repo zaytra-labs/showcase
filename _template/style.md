@@ -24,6 +24,6 @@
 
 ## 10.12. Style in brief
 
-## 10.13. Theme and Zaytra interface boundaries
+## 10.13. Theme and zaytra interface boundaries
 
 ## 10.14. Visual acceptance criteria

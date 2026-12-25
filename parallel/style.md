@@ -1101,7 +1101,7 @@ Properties that change without animation include the page position, the caret, t
 | Priority change | COR-214 has the Issue actions menu, five options on the right, the current one is High | After Low the new mark is on the original row without a shift, the visible focus stays |
 | Narrow window | A name of 180 characters, number and date at the top, below them status, name, avatar | More brings back the hidden properties, the full name is available, the create button is visible |
 
-## 10.13. Theme and boundaries of the Zaytra interface
+## 10.13. Theme and boundaries of the zaytra interface
 
 | Key or C | Surface and state | Common features with the shell | Local differences | Source or open question |
 | --- | --- | --- | --- | --- |
@@ -1110,7 +1110,7 @@ Properties that change without animation include the page position, the caret, t
 | C-28 | Unavailable record or scope refusal | A neutral missing object, retry on a temporary error, an explicit section refusal | Text "Page not found", Back and Retry by the type of outcome | SRC-22, wording SRC-03 |
 | H-03, H-04 | Sign-in and reading by link | Return to the permitted scope after sign-in | No in-app switchers, issue cache or Admin navigation | SRC-24 for choosing the scope, an independent public view SRC-03 |
 
-**Basis.** Zaytra 0.1.0-beta.8, [edition 976f31d](https://github.com/zaytra-labs/zaytra/tree/976f31da0840e6a093cdbeeed4ad048b48021b59/specs/canonical/shared), checked 2026-12-24, Requirements sections. SRC-22: admin-shell-pages.md, shpg, BR-shp1 and BR-shp2, SC-shp1 and SC-shp2. SRC-23: admin-extensions-runtime.md, axrt, BR-axr3, BR-axr4, BR-axr6, SC-axr3, SC-axr4, SC-axr6, SC-axr7, SC-axr9. SRC-24: platform-integration.md, zx00, BR-zx11, BR-zx15, SC-zx11–SC-zx15. The platform chooses the context. Until the new scope is received, the old contribution is removed. Unavailable records do not reveal names. The colors and sizes are chosen for Parallel.
+**Basis.** zaytra 0.1.0-beta.8, [edition 976f31d](https://github.com/zaytra-labs/zaytra/tree/976f31da0840e6a093cdbeeed4ad048b48021b59/specs/canonical/shared), checked 2026-12-24, Requirements sections. SRC-22: admin-shell-pages.md, shpg, BR-shp1 and BR-shp2, SC-shp1 and SC-shp2. SRC-23: admin-extensions-runtime.md, axrt, BR-axr3, BR-axr4, BR-axr6, SC-axr3, SC-axr4, SC-axr6, SC-axr7, SC-axr9. SRC-24: platform-integration.md, zx00, BR-zx11, BR-zx15, SC-zx11–SC-zx15. The platform chooses the context. Until the new scope is received, the old contribution is removed. Unavailable records do not reveal names. The colors and sizes are chosen for Parallel.
 
 **The theme area** is limited to the work area and its floating layers. The first frame uses the person's saved mode when it is available, otherwise System. A change applies to the whole current layer at once, including tooltips and menus. Outside Parallel the current Admin styles stay.
 

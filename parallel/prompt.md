@@ -1,8 +1,8 @@
-# Parallel · description of a SaaS on Zaytra
+# Parallel · description of a SaaS on zaytra
 
 **Edition** 1.0 · 2026-12-24 · **Interface language** English (en-US)
 
-[Goal](#s00) · [Passport](#s01) · [Map](#s02) · [Access](#s03) · [Objects](#s04) · [Reading](#s05) · [Changes](#s06) · [Processes](#s07) · [Scenarios](#s08) · [Screens](#s09) · [Design](#s10) · [States](#s11) · [Interactions](#s12) · [Specifics](#s13) · [Zaytra](#s14) · [Acceptance](#s15) · [Project decisions](#s16)
+[Goal](#s00) · [Passport](#s01) · [Map](#s02) · [Access](#s03) · [Objects](#s04) · [Reading](#s05) · [Changes](#s06) · [Processes](#s07) · [Scenarios](#s08) · [Screens](#s09) · [Design](#s10) · [States](#s11) · [Interactions](#s12) · [Specifics](#s13) · [zaytra](#s14) · [Acceptance](#s15) · [Project decisions](#s16)
 
 <a id="s00"></a>
 
@@ -12,7 +12,7 @@
 
 **User and expected result** A developer, designer or manager takes an issue from creation to Done. The creator sees the assignee, the course of the discussion and the change in project progress. A lead opens a saved view and sees the same accessible issues without filtering again.
 
-**Context** A new web service on Zaytra. A workspace contains one or more teams. A project in the "Projects" list groups issues inside the workspace. A platform project has a different role: it sets the boundary of the workspace itself.
+**Context** A new web service on zaytra. A workspace contains one or more teams. A project in the "Projects" list groups issues inside the workspace. A platform project has a different role: it sets the boundary of the workspace itself.
 
 **Constraints** Full scope F-01–F-17 and F-23. Actions closed by permission, plan or configuration have an exact refusal behavior. The working language of the UI, emails and messages is English. The description and the explanations to them are written in English too.
 
@@ -169,7 +169,7 @@ Numbers like 3.1.2 denote a coordinate on the map: area, path, step. D-03 keeps 
 
 ### 03.1. Customer boundaries
 
-- A Zaytra organization corresponds to a company and payer. It has 0..n platform projects within the policy in force. One such project equals one Workspace. On registration from an empty account, K-06 creates the company and the first workspace. For an existing company, org.projects:write and membership are required. The company identifier at a new registration is an unused "org-" with 12 lowercase letters or digits, the display name is taken from the workspace name. Switching by K-07 never changes membership. Closing a Workspace through K-09 does not close the organization. Closing the company is possible only in Admin with an Owner check and affects all workspaces.
+- A zaytra organization corresponds to a company and payer. It has 0..n platform projects within the policy in force. One such project equals one Workspace. On registration from an empty account, K-06 creates the company and the first workspace. For an existing company, org.projects:write and membership are required. The company identifier at a new registration is an unused "org-" with 12 lowercase letters or digits, the display name is taken from the workspace name. Switching by K-07 never changes membership. Closing a Workspace through K-09 does not close the organization. Closing the company is possible only in Admin with an Owner check and affects all workspaces.
 - Inside a Workspace, a team has members and one owner. A person can belong to several teams. Issues, tracker projects, labels and documents are not moved between Workspaces. The team owner is determined independently of the Admin role. Personal links are always limited to the person and the workspace, except for explicitly named account properties. Transfer of team ownership requires the consent of a current Member or Admin of that team before the previous owner leaves.
 - The first workspace is created in the region "European Union", with the Free plan for a new organization. For an existing company, its own plan applies. The only person is the creator with Admin. Core, key COR, the creator's time zone or UTC, six statuses in the order Backlog, Todo, In Progress, Done, Canceled, Duplicate. Labels Bug, Feature, Improvement. One COR-1 "Get familiar with Parallel", Todo, No priority, without a description, project, assignee or due date. Inbox, pins, integrations and all other lists are empty. The first working issue gets COR-2. The one-time initialization does not restore deleted examples on a replay.
 - The site and address verification are available before sign-in. A direct protected address is kept only within the current trusted domain. After a successful sign-in, priority goes to the invitation and the allowed address, then to the last accessible workspace and Inbox, then to the workspace choice. With no memberships, S-19.workspace opens; when creation is forbidden, "Registration is closed" and "Back to login". Switching the account closes the old attempt. Signing out ends the current session. Expiry leads to S-19.login and does not show the previous data. A change of address or account recovery requires repeated confirmation in IAM. The address changes only after the new one is verified.
@@ -6198,7 +6198,7 @@ Properties that change without animation include the page position, the caret, t
 | Priority change | COR-214 has the Issue actions menu, five options on the right, the current one is High | After Low the new mark is on the original row without a shift, the visible focus stays |
 | Narrow window | A name of 180 characters, number and date at the top, below them status, name, avatar | More brings back the hidden properties, the full name is available, the create button is visible |
 
-### 10.13. Theme and boundaries of the Zaytra interface
+### 10.13. Theme and boundaries of the zaytra interface
 
 | Key or C | Surface and state | Common features with the shell | Local differences | Source or open question |
 | --- | --- | --- | --- | --- |
@@ -6207,7 +6207,7 @@ Properties that change without animation include the page position, the caret, t
 | C-28 | Unavailable record or scope refusal | A neutral missing object, retry on a temporary error, an explicit section refusal | Text "Page not found", Back and Retry by the type of outcome | SRC-22, wording SRC-03 |
 | H-03, H-04 | Sign-in and reading by link | Return to the permitted scope after sign-in | No in-app switchers, issue cache or Admin navigation | SRC-24 for choosing the scope, an independent public view SRC-03 |
 
-**Basis.** Zaytra 0.1.0-beta.8, [edition 976f31d](https://github.com/zaytra-labs/zaytra/tree/976f31da0840e6a093cdbeeed4ad048b48021b59/specs/canonical/shared), checked 2026-12-24, Requirements sections. SRC-22: admin-shell-pages.md, shpg, BR-shp1 and BR-shp2, SC-shp1 and SC-shp2. SRC-23: admin-extensions-runtime.md, axrt, BR-axr3, BR-axr4, BR-axr6, SC-axr3, SC-axr4, SC-axr6, SC-axr7, SC-axr9. SRC-24: platform-integration.md, zx00, BR-zx11, BR-zx15, SC-zx11–SC-zx15. The platform chooses the context. Until the new scope is received, the old contribution is removed. Unavailable records do not reveal names. The colors and sizes are chosen for Parallel.
+**Basis.** zaytra 0.1.0-beta.8, [edition 976f31d](https://github.com/zaytra-labs/zaytra/tree/976f31da0840e6a093cdbeeed4ad048b48021b59/specs/canonical/shared), checked 2026-12-24, Requirements sections. SRC-22: admin-shell-pages.md, shpg, BR-shp1 and BR-shp2, SC-shp1 and SC-shp2. SRC-23: admin-extensions-runtime.md, axrt, BR-axr3, BR-axr4, BR-axr6, SC-axr3, SC-axr4, SC-axr6, SC-axr7, SC-axr9. SRC-24: platform-integration.md, zx00, BR-zx11, BR-zx15, SC-zx11–SC-zx15. The platform chooses the context. Until the new scope is received, the old contribution is removed. Unavailable records do not reveal names. The colors and sizes are chosen for Parallel.
 
 **The theme area** is limited to the work area and its floating layers. The first frame uses the person's saved mode when it is available, otherwise System. A change applies to the whole current layer at once, including tooltips and menus. Outside Parallel the current Admin styles stay.
 
@@ -11688,11 +11688,11 @@ The texts describe the demo. For their own installation the owner replaces them 
 
 <a id="s14"></a>
 
-## 14. Product context on Zaytra
+## 14. Product context on zaytra
 
 ### 14.1. Version and sources
 
-**Target Zaytra version** 0.1.0-beta.8 by SRC-02 and SRC-04 · **Installed version** of the client project does not exist yet, Parallel has no manifest and no dependency lock file.
+**Target zaytra version** 0.1.0-beta.8 by SRC-02 and SRC-04 · **Installed version** of the client project does not exist yet, Parallel has no manifest and no dependency lock file.
 
 **Product context** The working surfaces belong to the Admin module. The public home page, the start of sign-in, the invitation and the reading of a published snapshot have a separate access boundary. The platform properties are tied to the [version sources](https://github.com/zaytra-labs/zaytra/tree/976f31da0840e6a093cdbeeed4ad048b48021b59), tag `zaytra@0.1.0-beta.8`. Every path below is counted from the root of this edition. SC numbers denote normative scenarios, not a record of passed tests.
 
@@ -11748,7 +11748,7 @@ Navigation sources as of 2026-12-24: [documentation](https://zaytra.com/docs), [
 
 Working Q and K use Admin GraphQL in the selected scope. A link, the interface, the client API and automation do not extend the scope. Lists return edges, pageInfo, totalCount. Field errors are separated from session unavailability. Local actions describe only the presentation.
 
-| Product area and requirement with ID | Zaytra rule or capability and the conditions of the action | Basis SRC or GAP | Conclusion | Visible consequence and related IDs, including T |
+| Product area and requirement with ID | zaytra rule or capability and the conditions of the action | Basis SRC or GAP | Conclusion | Visible consequence and related IDs, including T |
 | --- | --- | --- | --- | --- |
 | Isolation P-02 | Someone else's ID is hidden even with a warm cache and on a replay after revocation. | SRC-10 | Rule | Q-03, S-14.page, T-101 |
 | Roles P-01, P-03 | A permission is determined in the domain from live assignments. The system org Admin keeps the full granted permissions of the project. Owner and the last org Admin are protected; the team administrator minimum is set by Parallel. | SRC-11 | Rule | K-61, K-62, T-102 |

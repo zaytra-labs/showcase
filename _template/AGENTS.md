@@ -1,6 +1,6 @@
 # Build <Product>
 
-<Product> is <what it is and who it is for>. You build it on Zaytra from the two files in this folder.
+<Product> is <what it is and who it is for>. You build it on zaytra from the two files in this folder.
 
 - `prompt.md` describes the product: data, access, commands, screens, states and acceptance. It is long, so never load it whole. Read the list of sections at the top, then only the section you need.
 - `style.md` is the design system. Read it before you build a screen.

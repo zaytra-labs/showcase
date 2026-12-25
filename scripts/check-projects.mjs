@@ -5,6 +5,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
 
 const TEMPLATE = "_template";
+// Files that a project may have although `_template` does not.
+const OPTIONAL = new Set(["design.html"]);
 const NOT_PROJECTS = new Set([TEMPLATE, "scripts", "node_modules"]);
 const problems = [];
 
@@ -25,7 +27,7 @@ for (const project of projects) {
   }
   const present = filesOf(project);
   for (const name of present) {
-    if (!files.includes(name)) problems.push(`${project}/${name}: not in ${TEMPLATE}`);
+    if (!files.includes(name) && !OPTIONAL.has(name)) problems.push(`${project}/${name}: not in ${TEMPLATE}`);
   }
   for (const name of files) {
     if (!present.includes(name)) {

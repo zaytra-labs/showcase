@@ -1,4 +1,4 @@
-# Zaytra showcase
+# zaytra showcase
 
 Each folder describes one product. To build a product, start from the `AGENTS.md` in its folder.
 
