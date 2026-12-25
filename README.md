@@ -4,6 +4,18 @@ Prompts and styleguides of the products at [zaytra.com/showcase](https://zaytra.
 
 | Project | What you get |
 | --- | --- |
+| [parallel](parallel/) | Issue tracker for product teams |
+
+## Get one project
+
+Paste this into your coding agent. It downloads only the `parallel` folder, without the other projects and without git history.
+
+```text
+Run `npx giget@latest gh:zaytra-labs/showcase/parallel parallel`,
+then read parallel/AGENTS.md and build the product it describes.
+```
+
+For another project, replace `parallel` with its folder name in all three places.
 
 ## Layout
 
