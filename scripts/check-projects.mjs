@@ -6,22 +6,22 @@ import { posix } from "node:path";
 
 const REQUIRED = ["AGENTS.md", "prompt.md", "style.md"];
 const OPTIONAL = ["design.html"];
-const NOT_PROJECTS = new Set(["scripts", "node_modules"]);
+const ROOT = "projects";
 const problems = [];
 
 const filesOf = (folder) => readdirSync(folder).filter((name) => name !== ".DS_Store").sort();
 
 const readme = readFileSync("README.md", "utf8");
-const projects = readdirSync(".", { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && !entry.name.startsWith(".") && !NOT_PROJECTS.has(entry.name))
+const projects = readdirSync(ROOT, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
   .map((entry) => entry.name);
 
 for (const project of projects) {
   if (!/^[a-z][a-z0-9-]*$/.test(project)) problems.push(`${project}: use a lowercase folder name`);
-  if (!readme.includes(`| [${project}](${project}/) |`)) {
+  if (!readme.includes(`| [${project}](${ROOT}/${project}/) |`)) {
     problems.push(`${project}: add it to the table in README.md`);
   }
-  const present = filesOf(project);
+  const present = filesOf(`${ROOT}/${project}`);
   for (const name of present) {
     if (![...REQUIRED, ...OPTIONAL].includes(name)) problems.push(`${project}/${name}: unknown file`);
   }
@@ -30,7 +30,7 @@ for (const project of projects) {
       problems.push(`${project}/${name}: missing`);
       continue;
     }
-    const text = readFileSync(`${project}/${name}`, "utf8");
+    const text = readFileSync(`${ROOT}/${project}/${name}`, "utf8");
     for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
       if (/^(#|[a-z][a-z0-9+.-]*:)/i.test(target)) continue;
       const path = posix.normalize(target.split("#")[0]);
