@@ -16,7 +16,8 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Rules
 
-- A project folder works on its own. Do not link to files outside it.
+- A project folder in `projects/` works on its own. Do not link to files outside it.
+- A skill in `skills/` works for every project. Do not mention one product in it.
 - English is the only language of the repository, including commit messages and pull requests. See
   "Language" in [AGENTS.md](AGENTS.md).
 - Use fictional people, companies and data. Do not include credentials or customer data.

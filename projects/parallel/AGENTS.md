@@ -8,8 +8,10 @@ Parallel is an issue tracker for product teams. You build it on zaytra from the 
 
 ## Order
 
-1. Read sections 00 to 04 of `prompt.md`.
-2. In this folder, create the project with `npx zaytra@latest create parallel` and read its `AGENTS.md`.
-3. Write the business rules in `specs/canonical/` and show them to the user before you write code.
-4. Build one feature at a time. Read its commands in section 06, its screens in section 09 and their states in section 11.
-5. Check the result against section 15.
+1. In this folder, run `npx giget@latest gh:zaytra-labs/showcase/skills skills`.
+2. Read `skills/zaytra-product-build/SKILL.md` and follow it from the first stage to the last. When it or
+   another skill names a skill, read `skills/<name>/SKILL.md`. If a file is missing, stop and tell the
+   user.
+3. Create the project in this folder, in `parallel/`.
+4. Show the specs to the user before you write code.
+5. The acceptance is section 15 of `prompt.md`.

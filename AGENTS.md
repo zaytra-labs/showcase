@@ -1,11 +1,13 @@
 # zaytra showcase
 
-Each folder describes one product. To build a product, start from the `AGENTS.md` in its folder.
+Each folder in `projects/` describes one product. To build a product, start from the `AGENTS.md` in its
+folder. `skills/` holds the skills that build any of them, starting with `skills/zaytra-product-build/`.
 
 ## Projects
 
 Every project folder has `AGENTS.md`, `prompt.md` and `style.md`. A folder must work on its own,
-because people download it without the rest of the repository: never link to files outside it. `node scripts/check-projects.mjs` checks this and runs in CI. See "Add a project" in
+because people download it without the rest of the repository: never link to files outside it. It gets the skills
+with the download command in the "Order" section of its `AGENTS.md`. `node scripts/check-projects.mjs` checks this and runs in CI. See "Add a project" in
 `README.md`.
 
 ## Language
