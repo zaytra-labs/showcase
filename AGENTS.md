@@ -4,9 +4,8 @@ Each folder describes one product. To build a product, start from the `AGENTS.md
 
 ## Projects
 
-Every project folder has the same files and the same numbered sections as `_template`. A folder must
-work on its own, because people download it without the rest of the repository: never link to files
-outside it. `node scripts/check-projects.mjs` checks this and runs in CI. See "Add a project" in
+Every project folder has `AGENTS.md`, `prompt.md` and `style.md`. A folder must work on its own,
+because people download it without the rest of the repository: never link to files outside it. `node scripts/check-projects.mjs` checks this and runs in CI. See "Add a project" in
 `README.md`.
 
 ## Language

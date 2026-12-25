@@ -47,7 +47,7 @@
 | SRC-01 | Parallel · "Flows by feature", map, sheets 1–17. Order of actions, branches, captions and notation. The map's labels are not part of the UI. | SEEN | 2026-12-24 · reading of the nested markup | D-01–D-17, W-01–W-45 |
 | SRC-02 | "Parallel description for development" · Screens, Appearance of screens, Components, Commands, Rules and data, Behavior and keys. The dimensions given by the author are accepted as target values. | STATED | 2026-12-24 · 1720×936, Inter, scale 1, no independent render was made | S-01–S-22, C-01–C-29, K-01–K-82, R-01–R-32 |
 | SRC-03 | Decisions of this edition on permissions, channels, geometry of missing states, recovery and acceptance. Mandatory in the stated context. | DESIGNED | 2026-12-24 · both themes, desktop and narrow window | DEC-01–DEC-12, VP-01–VP-06 |
-| SRC-04 | Platform version in packages/zaytra/package.json and the normative layer specs/canonical at the tag zaytra@0.1.0-beta.8. Path, rule and example for each dependency in 14.1. | STATED | 2026-12-24 · 976f31da0840e6a093cdbeeed4ad048b48021b59 | P-01–P-12, section 14 |
+| SRC-04 | The normative layer specs/canonical of the zaytra repository. Path, rule and example for each dependency in 14.1. | STATED | 2026-12-24 | P-01–P-12, section 14 |
 | SRC-10 | Someone else's ID is hidden even with a warm cache and on a replay after revocation. | STATED | 2026-12-24 · section 14.1 | Q-03, S-14.page, T-101 |
 | SRC-11 | A permission is determined in the domain from live assignments. The system org Admin keeps the full granted permissions of the project. Owner and the last org Admin are protected; the team administrator minimum is set by Parallel. | STATED | 2026-12-24 · section 14.1 | K-61, K-62, T-102 |
 | SRC-12 | In Admin, only a platform user of the Admin client is allowed. The next request after revocation is closed. A temporary failure of the check returns 503, the token is kept. | STATED | 2026-12-24 · section 14.1 | S-19.login, Q-01, T-103 |
@@ -6207,7 +6207,7 @@ Properties that change without animation include the page position, the caret, t
 | C-28 | Unavailable record or scope refusal | A neutral missing object, retry on a temporary error, an explicit section refusal | Text "Page not found", Back and Retry by the type of outcome | SRC-22, wording SRC-03 |
 | H-03, H-04 | Sign-in and reading by link | Return to the permitted scope after sign-in | No in-app switchers, issue cache or Admin navigation | SRC-24 for choosing the scope, an independent public view SRC-03 |
 
-**Basis.** zaytra 0.1.0-beta.8, [edition 976f31d](https://github.com/zaytra-labs/zaytra/tree/976f31da0840e6a093cdbeeed4ad048b48021b59/specs/canonical/shared), checked 2026-12-24, Requirements sections. SRC-22: admin-shell-pages.md, shpg, BR-shp1 and BR-shp2, SC-shp1 and SC-shp2. SRC-23: admin-extensions-runtime.md, axrt, BR-axr3, BR-axr4, BR-axr6, SC-axr3, SC-axr4, SC-axr6, SC-axr7, SC-axr9. SRC-24: platform-integration.md, zx00, BR-zx11, BR-zx15, SC-zx11–SC-zx15. The platform chooses the context. Until the new scope is received, the old contribution is removed. Unavailable records do not reveal names. The colors and sizes are chosen for Parallel.
+**Basis.** [zaytra specifications](https://github.com/zaytra-labs/zaytra/tree/main/specs/canonical/shared), checked 2026-12-24, Requirements sections. SRC-22: admin-shell-pages.md, shpg, BR-shp1 and BR-shp2, SC-shp1 and SC-shp2. SRC-23: admin-extensions-runtime.md, axrt, BR-axr3, BR-axr4, BR-axr6, SC-axr3, SC-axr4, SC-axr6, SC-axr7, SC-axr9. SRC-24: platform-integration.md, zx00, BR-zx11, BR-zx15, SC-zx11–SC-zx15. The platform chooses the context. Until the new scope is received, the old contribution is removed. Unavailable records do not reveal names. The colors and sizes are chosen for Parallel.
 
 **The theme area** is limited to the work area and its floating layers. The first frame uses the person's saved mode when it is available, otherwise System. A change applies to the whole current layer at once, including tooltips and menus. Outside Parallel the current Admin styles stay.
 
@@ -11692,57 +11692,57 @@ The texts describe the demo. For their own installation the owner replaces them 
 
 ### 14.1. Version and sources
 
-**Target zaytra version** 0.1.0-beta.8 by SRC-02 and SRC-04 · **Installed version** of the client project does not exist yet, Parallel has no manifest and no dependency lock file.
+**Target zaytra version** the latest npm release · **Installed version** of the client project does not exist yet, Parallel has no manifest and no dependency lock file.
 
-**Product context** The working surfaces belong to the Admin module. The public home page, the start of sign-in, the invitation and the reading of a published snapshot have a separate access boundary. The platform properties are tied to the [version sources](https://github.com/zaytra-labs/zaytra/tree/976f31da0840e6a093cdbeeed4ad048b48021b59), tag `zaytra@0.1.0-beta.8`. Every path below is counted from the root of this edition. SC numbers denote normative scenarios, not a record of passed tests.
+**Product context** The working surfaces belong to the Admin module. The public home page, the start of sign-in, the invitation and the reading of a published snapshot have a separate access boundary. The platform properties are tied to the [zaytra repository](https://github.com/zaytra-labs/zaytra). Every path below is counted from its root. SC numbers denote normative scenarios, not a record of passed tests.
 
-Navigation sources as of 2026-12-24: [documentation](https://zaytra.com/docs), [agent context](https://zaytra.com/docs/agents/context/), [customers](https://zaytra.com/docs/concepts/organizations/), [identity](https://zaytra.com/docs/platform/identity), [sign-in methods](https://zaytra.com/docs/platform/identity/sign-in/), [permissions](https://zaytra.com/docs/platform/permissions/), [Admin](https://zaytra.com/docs/platform/admin/), [limits](https://zaytra.com/docs/platform/billing/). Version conclusions follow from the rules below.
+Navigation sources as of 2026-12-24: [documentation](https://zaytra.com/docs), [agent context](https://zaytra.com/docs/agents/context/), [customers](https://zaytra.com/docs/concepts/organizations/), [identity](https://zaytra.com/docs/platform/identity), [sign-in methods](https://zaytra.com/docs/platform/identity/sign-in/), [permissions](https://zaytra.com/docs/platform/permissions/), [Admin](https://zaytra.com/docs/platform/admin/), [limits](https://zaytra.com/docs/platform/billing/). Conclusions about the platform follow from the rules below.
 
-| SRC from section 01 | Version, tag or commit and check date | Document, path or URL and section | Specification, rule and scenario ID when present | Area of application and limitations of the source |
+| SRC from section 01 | Check date | Document, path or URL and section | Specification, rule and scenario ID when present | Area of application and limitations of the source |
 | --- | --- | --- | --- | --- |
-| SRC-10 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/tenant-isolation.md` · Requirements | t9b6 · BR-k3q6 → SC-p6r3 | Isolation P-02 |
-| SRC-11 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-rbac.md` · Requirements | rbac · BR-rb01 → SC-rb11 / BR-rb02 → SC-rb12, SC-rb13, SC-rb29, SC-rb30, SC-rb31 / BR-rb03 → SC-rb14, SC-rb15, SC-s7rb / BR-rb04 → SC-rb16, SC-rb17 / BR-rb05 → SC-rb18, SC-rb32 | Roles P-01, P-03 |
-| SRC-12 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-live-authorization.md` · Requirements | lv40 · BR-lv41 → SC-lv41 / BR-lv42 → SC-lv42 / BR-lv43 → SC-lv43 | Session P-01 |
-| SRC-13 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-ownership.md` · Requirements | ownx · BR-own2 → SC-own2, SC-s7ow / BR-own3 → SC-own3 | Owner change P-09 |
-| SRC-14 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-organization-members.md` · Requirements | omem · BR-om01 → SC-om11, SC-om12, SC-i4om | Seat accounting R-32 |
-| SRC-15 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/workflow-member-invite.md` · Requirements | 4nvt · BR-mi01 → SC-mi11, SC-mi12 / BR-mi02 → SC-mi13, SC-mi14, SC-7zrd / BR-mi04 → SC-mi18, SC-mi19, SC-i4ms / BR-mi05 → SC-mi20, SC-mi21 | Invitation K-59 |
-| SRC-16 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/workflow-member-access-grant.md` · Requirements | mag1 · BR-ag01 → SC-ag14, SC-ag15, SC-ag11 / BR-ar03 → SC-ar15, SC-ar16, SC-q6ft / BR-v9km → SC-v9km, SC-a2wr | Assignment E-02 |
-| SRC-17 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/workflow-project-create.md` · Requirements | 2z6h · BR-p4v8 → SC-e8n2, SC-q5w9 / BR-n6q3 → SC-r7c3, SC-h2v6 / BR-t8k5 → SC-u2m6, SC-d9p4 / BR-v8m5 → SC-p8m7 | Workspace creation K-06 |
-| SRC-18 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/workflow-organization-create.md` · Requirements | 1qeu · BR-oc01 → SC-oc11, SC-oc12 / BR-oc02 → SC-oc13, SC-oc14, SC-oc15, SC-v8jd, SC-x3kn / BR-oc03 → SC-oc30, SC-oc16, SC-oc17 / BR-oc05 → SC-oc27, SC-oc29, SC-oc28, SC-oc20, SC-oc21, SC-i4oc / BR-oc06 → SC-oc22, SC-oc23 | New customer F-01 |
-| SRC-19 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-tenant-lifecycle.md` · Requirements | tlcx · BR-tl12 → SC-tl12 | Suspension P-12 |
-| SRC-20 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-auth-realms.md` · Requirements | 71zr · BR-7zr1 → SC-7zr1, SC-7zr2 / BR-7zr6 → SC-7zrb, SC-7zrc, SC-7zrk / BR-7zr8 → SC-7zrp, SC-7zrq, SC-7zrs | Identity F-01 |
-| SRC-21 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-admin-oauth.md` · Requirements | a5rx · BR-a5p1 → SC-op67, SC-a5p1, SC-a5p5 / BR-a5p4 → SC-a5p4, SC-a5p6 / BR-f8rq → SC-f8rq, SC-f8rv | Sign-in confirmation K-05 |
-| SRC-22 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/admin-shell-pages.md` · Requirements | shpg · BR-shp1 → SC-shp1 / BR-shp2 → SC-shp2 | Unavailable page F-02 |
-| SRC-23 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/admin-extensions-runtime.md` · Requirements | axrt · BR-axr3 → SC-axr3 / BR-axr4 → SC-axr4 / BR-axr6 → SC-axr6, SC-axr9, SC-axr7 | Admin extension H-01 |
-| SRC-24 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/platform-integration.md` · Requirements | zx00 · BR-zx11 → SC-zx11, SC-zx12, SC-zx13, SC-zx14 / BR-zx15 → SC-zx15 | Scope choice Q-01 |
-| SRC-25 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/mutation-atomicity.md` · Requirements | m7q4 · BR-s5j9 → SC-o9d5 | Validation R-02 |
-| SRC-26 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/durable-workflow.md` · Requirements | 5085 · BR-af4d → SC-af4d / BR-fe92 → SC-fe92 / BR-b529 → SC-b529, SC-m0d2 / BR-3b69 → SC-3b69 / BR-q4m0 → SC-q4m1, SC-q4m2, SC-q4m3, SC-q4m4 | Change R-19 |
-| SRC-27 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/events/contract-public-events.md` · Requirements | p7e2 · BR-h9m3 → SC-f2t9, SC-t9k3 / BR-ic9k → SC-ic9p | Lifecycle E-01 |
-| SRC-28 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/events/workflow-emit.md` · Requirements | fz53 · BR-q4d9 → SC-y2f6, SC-a9r4 / BR-p6y2 → SC-egr1, SC-v8k5, SC-m3r7 | Fact EV-01 |
-| SRC-29 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/notifications/workflow-enqueue.md` · Requirements | 69s2 · BR-neq1 → SC-neq2, SC-nh41 / BR-nec9 → SC-nec9 | Mailing N-03 |
-| SRC-30 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/notifications/workflow-deliver.md` · Requirements | 234o · BR-d9s3 → SC-d9s3, SC-d9s9 | Protected message N-02 |
-| SRC-31 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/audit/contract-platform-audit.md` · Requirements | pa6x · BR-pa64 → SC-pa6o, SC-pa64 | History P-09 |
-| SRC-32 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/operations/contract-entitlements.md` · Requirements | entx · BR-ent1 → SC-ent1, SC-ent5, SC-ent3 | Plan R-32 |
-| SRC-33 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/resource-limits.md` · Requirements | gvgx · BR-gvg1 → SC-gvg1 / BR-q6gt → SC-q6gt, SC-q6gu | Resource R-32 |
-| SRC-34 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/billing/index.md` · Requirements | y8v3 · BR-p7x3 → SC-p7x3, SC-v4q8, SC-h8d2 / BR-d3p8 → SC-d3p8 / BR-w9r2 → SC-w9r2, SC-u4s9, SC-b9t6, SC-z3k8 / BR-k7y2 → SC-k7y2 | Payment P-09 |
-| SRC-35 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/media-file-reference-cleanup.md` · Requirements | q8fd · BR-m2s7 → SC-f4d8, SC-y7k3 | Files E-35 |
-| SRC-36 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/media/workflow-file-upload.md` · Requirements | q8mu · BR-u4p7 → SC-u4p8, SC-u4p9, SC-u4qa, SC-m4ub, SC-m4ug / BR-u4qb → SC-u4qc | Attachments K-27 |
-| SRC-37 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/rich-text.md` · Requirements | rct1 · BR-rtx2 → SC-rtx2 / BR-rtx4 → SC-rtx4 / BR-rt05 → SC-rt05 | Editor K-49 |
-| SRC-38 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-project-read-access.md` · Requirements | s4rd · BR-r2x6 → SC-q5n9, SC-j7a5 / BR-b7r4 → SC-e5b9, SC-t2c6, SC-u4r6 | Context P-02 |
-| SRC-39 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/integration-admission.md` · Requirements | b4ad · BR-b4pr → SC-b4pr | Change of terms J-07 |
-| SRC-40 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/command-application-recovery.md` · Requirements | cmr1 · BR-cm01 → SC-cm01, SC-cm02 / BR-cm02 → SC-cm03 / BR-cm03 → SC-cm04, SC-cm05 / BR-cm07 → SC-cm10 | Lost response R-19 |
-| SRC-41 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/workflow-role-create.md` · Requirements | kbat · BR-rc01 → SC-rc11, SC-rc12 / BR-rc03 → SC-rc15 | Delegation P-07 |
-| SRC-42 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-deletion-recovery.md` · Requirements | drcx · BR-dr11 → SC-dr11 / BR-dr12 → SC-dr12 / BR-dr13 → SC-dr13, SC-dr16, SC-dr15 | Closing K-09 |
-| SRC-43 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/runtime-horizontal-scaling.md` · Requirements | h8z0 · BR-z1r6 → SC-z1r9 | Long-running work J-05 |
-| SRC-44 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/admin-localization.md` · Requirements | s9l2 · BR-lc01 → SC-lc11 / BR-lc02 → SC-lc12 | Language H-01 |
-| SRC-45 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-platform-credentials.md` · Requirements | c9rd · BR-crb1 → SC-crb1, SC-crb2 | Module permissions P-03 |
-| SRC-46 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/workflow-history.md` · Requirements | hgc1 · BR-wfr5 → SC-wfr9, SC-gcp8, SC-wfra, SC-wm1a, SC-gcp1 / BR-gcp2 → SC-gcp2, SC-gcp3 | Restoration R-19 |
-| SRC-47 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/workflow-queue-control.md` · Requirements | qpc1 · BR-qp01 → SC-qp01 / BR-qp03 → SC-qp03 / BR-qp10 → SC-qp10 | Queue J-08 |
-| SRC-48 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/shared/admin-query-resolver.md` · Requirements | 6ce4 · BR-637b → SC-637b / BR-e153 → SC-e153, SC-g7p4 / BR-7685 → SC-7685 | Contract Q-03 |
-| SRC-49 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/contract-project-query-context.md` · Requirements | q7va · BR-j8s4 → SC-q2u7, SC-k2f8, SC-m6c3 / BR-a3x9 → SC-u9c5, SC-r7m5, SC-w6n3 | Workspace list Q-01 |
-| SRC-50 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/audit/ingestion.md` · Requirements | k9p4 · BR-h3k7 → SC-v5m2, SC-c7q4 / BR-w4p8 → SC-e9s5, SC-w6g3 / BR-l6s3 → SC-m8z4 / BR-k7f4 → SC-z3m6 | Audit E-14 |
-| SRC-51 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/workflow-project-delete.md` · Requirements | 2rod · BR-d7k2 → SC-h4m8, SC-q9v3, SC-t6z2 / BR-m6p9 → SC-j3t7, SC-w1g5 / BR-q6w8 → SC-f4a2, SC-c3j7 / BR-y7q2 → SC-t5b8, SC-l2r6 | Workspace deletion K-09 |
-| SRC-52 | 0.1.0-beta.8 · 2026-12-24 | `specs/canonical/services/iam/workflow-member-access-remove.md` · Requirements | 566r · BR-ma01 → SC-ma11, SC-ma12 / BR-ma04 → SC-ma17, SC-ma18 | Revocation K-62 |
+| SRC-10 | 2026-12-24 | `specs/canonical/shared/tenant-isolation.md` · Requirements | t9b6 · BR-k3q6 → SC-p6r3 | Isolation P-02 |
+| SRC-11 | 2026-12-24 | `specs/canonical/services/iam/contract-rbac.md` · Requirements | rbac · BR-rb01 → SC-rb11 / BR-rb02 → SC-rb12, SC-rb13, SC-rb29, SC-rb30, SC-rb31 / BR-rb03 → SC-rb14, SC-rb15, SC-s7rb / BR-rb04 → SC-rb16, SC-rb17 / BR-rb05 → SC-rb18, SC-rb32 | Roles P-01, P-03 |
+| SRC-12 | 2026-12-24 | `specs/canonical/services/iam/contract-live-authorization.md` · Requirements | lv40 · BR-lv41 → SC-lv41 / BR-lv42 → SC-lv42 / BR-lv43 → SC-lv43 | Session P-01 |
+| SRC-13 | 2026-12-24 | `specs/canonical/services/iam/contract-ownership.md` · Requirements | ownx · BR-own2 → SC-own2, SC-s7ow / BR-own3 → SC-own3 | Owner change P-09 |
+| SRC-14 | 2026-12-24 | `specs/canonical/services/iam/contract-organization-members.md` · Requirements | omem · BR-om01 → SC-om11, SC-om12, SC-i4om | Seat accounting R-32 |
+| SRC-15 | 2026-12-24 | `specs/canonical/services/iam/workflow-member-invite.md` · Requirements | 4nvt · BR-mi01 → SC-mi11, SC-mi12 / BR-mi02 → SC-mi13, SC-mi14, SC-7zrd / BR-mi04 → SC-mi18, SC-mi19, SC-i4ms / BR-mi05 → SC-mi20, SC-mi21 | Invitation K-59 |
+| SRC-16 | 2026-12-24 | `specs/canonical/services/iam/workflow-member-access-grant.md` · Requirements | mag1 · BR-ag01 → SC-ag14, SC-ag15, SC-ag11 / BR-ar03 → SC-ar15, SC-ar16, SC-q6ft / BR-v9km → SC-v9km, SC-a2wr | Assignment E-02 |
+| SRC-17 | 2026-12-24 | `specs/canonical/services/iam/workflow-project-create.md` · Requirements | 2z6h · BR-p4v8 → SC-e8n2, SC-q5w9 / BR-n6q3 → SC-r7c3, SC-h2v6 / BR-t8k5 → SC-u2m6, SC-d9p4 / BR-v8m5 → SC-p8m7 | Workspace creation K-06 |
+| SRC-18 | 2026-12-24 | `specs/canonical/services/iam/workflow-organization-create.md` · Requirements | 1qeu · BR-oc01 → SC-oc11, SC-oc12 / BR-oc02 → SC-oc13, SC-oc14, SC-oc15, SC-v8jd, SC-x3kn / BR-oc03 → SC-oc30, SC-oc16, SC-oc17 / BR-oc05 → SC-oc27, SC-oc29, SC-oc28, SC-oc20, SC-oc21, SC-i4oc / BR-oc06 → SC-oc22, SC-oc23 | New customer F-01 |
+| SRC-19 | 2026-12-24 | `specs/canonical/services/iam/contract-tenant-lifecycle.md` · Requirements | tlcx · BR-tl12 → SC-tl12 | Suspension P-12 |
+| SRC-20 | 2026-12-24 | `specs/canonical/services/iam/contract-auth-realms.md` · Requirements | 71zr · BR-7zr1 → SC-7zr1, SC-7zr2 / BR-7zr6 → SC-7zrb, SC-7zrc, SC-7zrk / BR-7zr8 → SC-7zrp, SC-7zrq, SC-7zrs | Identity F-01 |
+| SRC-21 | 2026-12-24 | `specs/canonical/services/iam/contract-admin-oauth.md` · Requirements | a5rx · BR-a5p1 → SC-op67, SC-a5p1, SC-a5p5 / BR-a5p4 → SC-a5p4, SC-a5p6 / BR-f8rq → SC-f8rq, SC-f8rv | Sign-in confirmation K-05 |
+| SRC-22 | 2026-12-24 | `specs/canonical/shared/admin-shell-pages.md` · Requirements | shpg · BR-shp1 → SC-shp1 / BR-shp2 → SC-shp2 | Unavailable page F-02 |
+| SRC-23 | 2026-12-24 | `specs/canonical/shared/admin-extensions-runtime.md` · Requirements | axrt · BR-axr3 → SC-axr3 / BR-axr4 → SC-axr4 / BR-axr6 → SC-axr6, SC-axr9, SC-axr7 | Admin extension H-01 |
+| SRC-24 | 2026-12-24 | `specs/canonical/shared/platform-integration.md` · Requirements | zx00 · BR-zx11 → SC-zx11, SC-zx12, SC-zx13, SC-zx14 / BR-zx15 → SC-zx15 | Scope choice Q-01 |
+| SRC-25 | 2026-12-24 | `specs/canonical/shared/mutation-atomicity.md` · Requirements | m7q4 · BR-s5j9 → SC-o9d5 | Validation R-02 |
+| SRC-26 | 2026-12-24 | `specs/canonical/shared/durable-workflow.md` · Requirements | 5085 · BR-af4d → SC-af4d / BR-fe92 → SC-fe92 / BR-b529 → SC-b529, SC-m0d2 / BR-3b69 → SC-3b69 / BR-q4m0 → SC-q4m1, SC-q4m2, SC-q4m3, SC-q4m4 | Change R-19 |
+| SRC-27 | 2026-12-24 | `specs/canonical/services/events/contract-public-events.md` · Requirements | p7e2 · BR-h9m3 → SC-f2t9, SC-t9k3 / BR-ic9k → SC-ic9p | Lifecycle E-01 |
+| SRC-28 | 2026-12-24 | `specs/canonical/services/events/workflow-emit.md` · Requirements | fz53 · BR-q4d9 → SC-y2f6, SC-a9r4 / BR-p6y2 → SC-egr1, SC-v8k5, SC-m3r7 | Fact EV-01 |
+| SRC-29 | 2026-12-24 | `specs/canonical/services/notifications/workflow-enqueue.md` · Requirements | 69s2 · BR-neq1 → SC-neq2, SC-nh41 / BR-nec9 → SC-nec9 | Mailing N-03 |
+| SRC-30 | 2026-12-24 | `specs/canonical/services/notifications/workflow-deliver.md` · Requirements | 234o · BR-d9s3 → SC-d9s3, SC-d9s9 | Protected message N-02 |
+| SRC-31 | 2026-12-24 | `specs/canonical/services/audit/contract-platform-audit.md` · Requirements | pa6x · BR-pa64 → SC-pa6o, SC-pa64 | History P-09 |
+| SRC-32 | 2026-12-24 | `specs/canonical/services/operations/contract-entitlements.md` · Requirements | entx · BR-ent1 → SC-ent1, SC-ent5, SC-ent3 | Plan R-32 |
+| SRC-33 | 2026-12-24 | `specs/canonical/shared/resource-limits.md` · Requirements | gvgx · BR-gvg1 → SC-gvg1 / BR-q6gt → SC-q6gt, SC-q6gu | Resource R-32 |
+| SRC-34 | 2026-12-24 | `specs/canonical/services/billing/index.md` · Requirements | y8v3 · BR-p7x3 → SC-p7x3, SC-v4q8, SC-h8d2 / BR-d3p8 → SC-d3p8 / BR-w9r2 → SC-w9r2, SC-u4s9, SC-b9t6, SC-z3k8 / BR-k7y2 → SC-k7y2 | Payment P-09 |
+| SRC-35 | 2026-12-24 | `specs/canonical/shared/media-file-reference-cleanup.md` · Requirements | q8fd · BR-m2s7 → SC-f4d8, SC-y7k3 | Files E-35 |
+| SRC-36 | 2026-12-24 | `specs/canonical/services/media/workflow-file-upload.md` · Requirements | q8mu · BR-u4p7 → SC-u4p8, SC-u4p9, SC-u4qa, SC-m4ub, SC-m4ug / BR-u4qb → SC-u4qc | Attachments K-27 |
+| SRC-37 | 2026-12-24 | `specs/canonical/shared/rich-text.md` · Requirements | rct1 · BR-rtx2 → SC-rtx2 / BR-rtx4 → SC-rtx4 / BR-rt05 → SC-rt05 | Editor K-49 |
+| SRC-38 | 2026-12-24 | `specs/canonical/services/iam/contract-project-read-access.md` · Requirements | s4rd · BR-r2x6 → SC-q5n9, SC-j7a5 / BR-b7r4 → SC-e5b9, SC-t2c6, SC-u4r6 | Context P-02 |
+| SRC-39 | 2026-12-24 | `specs/canonical/shared/integration-admission.md` · Requirements | b4ad · BR-b4pr → SC-b4pr | Change of terms J-07 |
+| SRC-40 | 2026-12-24 | `specs/canonical/shared/command-application-recovery.md` · Requirements | cmr1 · BR-cm01 → SC-cm01, SC-cm02 / BR-cm02 → SC-cm03 / BR-cm03 → SC-cm04, SC-cm05 / BR-cm07 → SC-cm10 | Lost response R-19 |
+| SRC-41 | 2026-12-24 | `specs/canonical/services/iam/workflow-role-create.md` · Requirements | kbat · BR-rc01 → SC-rc11, SC-rc12 / BR-rc03 → SC-rc15 | Delegation P-07 |
+| SRC-42 | 2026-12-24 | `specs/canonical/services/iam/contract-deletion-recovery.md` · Requirements | drcx · BR-dr11 → SC-dr11 / BR-dr12 → SC-dr12 / BR-dr13 → SC-dr13, SC-dr16, SC-dr15 | Closing K-09 |
+| SRC-43 | 2026-12-24 | `specs/canonical/shared/runtime-horizontal-scaling.md` · Requirements | h8z0 · BR-z1r6 → SC-z1r9 | Long-running work J-05 |
+| SRC-44 | 2026-12-24 | `specs/canonical/shared/admin-localization.md` · Requirements | s9l2 · BR-lc01 → SC-lc11 / BR-lc02 → SC-lc12 | Language H-01 |
+| SRC-45 | 2026-12-24 | `specs/canonical/services/iam/contract-platform-credentials.md` · Requirements | c9rd · BR-crb1 → SC-crb1, SC-crb2 | Module permissions P-03 |
+| SRC-46 | 2026-12-24 | `specs/canonical/shared/workflow-history.md` · Requirements | hgc1 · BR-wfr5 → SC-wfr9, SC-gcp8, SC-wfra, SC-wm1a, SC-gcp1 / BR-gcp2 → SC-gcp2, SC-gcp3 | Restoration R-19 |
+| SRC-47 | 2026-12-24 | `specs/canonical/shared/workflow-queue-control.md` · Requirements | qpc1 · BR-qp01 → SC-qp01 / BR-qp03 → SC-qp03 / BR-qp10 → SC-qp10 | Queue J-08 |
+| SRC-48 | 2026-12-24 | `specs/canonical/shared/admin-query-resolver.md` · Requirements | 6ce4 · BR-637b → SC-637b / BR-e153 → SC-e153, SC-g7p4 / BR-7685 → SC-7685 | Contract Q-03 |
+| SRC-49 | 2026-12-24 | `specs/canonical/services/iam/contract-project-query-context.md` · Requirements | q7va · BR-j8s4 → SC-q2u7, SC-k2f8, SC-m6c3 / BR-a3x9 → SC-u9c5, SC-r7m5, SC-w6n3 | Workspace list Q-01 |
+| SRC-50 | 2026-12-24 | `specs/canonical/services/audit/ingestion.md` · Requirements | k9p4 · BR-h3k7 → SC-v5m2, SC-c7q4 / BR-w4p8 → SC-e9s5, SC-w6g3 / BR-l6s3 → SC-m8z4 / BR-k7f4 → SC-z3m6 | Audit E-14 |
+| SRC-51 | 2026-12-24 | `specs/canonical/services/iam/workflow-project-delete.md` · Requirements | 2rod · BR-d7k2 → SC-h4m8, SC-q9v3, SC-t6z2 / BR-m6p9 → SC-j3t7, SC-w1g5 / BR-q6w8 → SC-f4a2, SC-c3j7 / BR-y7q2 → SC-t5b8, SC-l2r6 | Workspace deletion K-09 |
+| SRC-52 | 2026-12-24 | `specs/canonical/services/iam/workflow-member-access-remove.md` · Requirements | 566r · BR-ma01 → SC-ma11, SC-ma12 / BR-ma04 → SC-ma17, SC-ma18 | Revocation K-62 |
 
 ### 14.2. Mapping of requirements
 
