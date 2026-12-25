@@ -1044,8 +1044,8 @@ The initial display is List, Grouping Status, Sub-grouping No grouping, Ordering
 
 ### Q-15 · Plan and usage
 
-- Consumers: S-22.billing, S-22.usage. Source of truth and access: E-39, P-09.
-- Input, composition and order of the response: Organization → period, confirmed price and currency, usage, balance, reserved and pending. The personal agent screen receives only whether the capability is available.
+- Consumers: S-22.billing and its states S-22.plans, S-22.checkout, S-22.paypending, S-22.paid, S-22.payfailed, S-22.trial, S-22.overdue, S-22.downgrade, and S-22.usage. Source of truth and access: E-39, P-09.
+- Input, composition and order of the response: Organization → period, confirmed price and currency, paid seats, billing email, trial end, scheduled plan and its date, unfinished payment, unpaid invoice, invoices, balance, reserved and pending. Workspace → used and limit of issues, teams and public documents, file size limit. The personal agent screen receives only whether the capability is available.
 - States: No quote → "Price unavailable", purchase is closed. Check T-114.
 
 ### Q-16 · Rules and recurrences
@@ -2438,10 +2438,10 @@ The receipt keeps the meaning of the operation when the tab, transport or replic
 
 | Question | Answer |
 | --- | --- |
-| Who calls it and why | P-09 · billing.change. Calls in 08: U-0667, U-0676, U-0741, U-0745. |
-| What comes in | offerId, organizationId, billingEmail?, attemptId |
+| Who calls it and why | P-09 · billing.change. Calls in 08: U-0667, U-0676, U-0745, U-1155, U-1159–U-1162, U-1165–U-1167. |
+| What comes in | action (checkout, trial, resume, portal, credits, downgrade, keep), organizationId, offerId?, billingEmail?, invoiceId?, attemptId |
 | Before the change | Only Owner and a valid quote |
-| In one atomic change | Navigation to the protected checkout or portal. The confirmed plan version after reconciliation and delivery of the terms. Card data stays with the provider. |
+| In one atomic change | checkout, resume, portal and credits: navigation to the protected page of the provider. trial: the Business terms for 720 hours and trialUsed. downgrade: the scheduled plan and its date. keep: the schedule is removed. The confirmed plan version after reconciliation and delivery of the terms. Card data stays with the provider. |
 | What is returned | Receipt and process state |
 | Who sees the result | S-22 · Q-15 |
 | After commit | EV-10. N-07 only on a confirmed payment |
@@ -2857,9 +2857,11 @@ The sender's owner allows delivery of the template, address and visible variable
 
 Admin approves the installation, the user grants reading of the metadata of the selected repositories and pull requests. The installation ID and the request go outside, repo, number, title, state and the allowed URL come back. The source of truth is the provider. The update is once a minute or on an event, up to 30 reads per minute per installation. The list is open in S-21.accounts. Without access, Connect remains. T-119.
 
+<a id="x-04"></a>
+
 ### X-04 · Payments
 
-Only Owner, organization scope. The offer, invoice, payer's address and checkout result are with the provider. A return from checkout is matched by the original customer and the confirmed transaction. One unfinished checkout per organization. Closing the window does not cancel a completed payment. Amounts are in cents, an unknown binding requires manual reconciliation. T-114.
+Only Owner, organization scope. The offer, invoice, payer's address and checkout result are with the provider. A return from checkout is matched by the original customer and the confirmed transaction. One unfinished checkout per organization. Closing the window does not cancel a completed payment. The provider hosts the payment page and the portal, where the owner changes the card, downloads invoices and cancels the plan. Parallel has no card form of its own. A cancellation in the portal arrives as a scheduled switch to Free. After the return the address is /settings/billing and Q-15 selects the state: S-22.paypending, S-22.paid, S-22.payfailed, or S-22.billing when the person left without paying. The address parameters of the return never select the state. Amounts are in cents, an unknown binding requires manual reconciliation. T-114.
 
 ### X-05 · Agent model
 
@@ -3547,7 +3549,7 @@ The state of a step is the point where the listed U are available. The entry on 
 ### W-43 · Administration
 
 - Map 16.4 · F-16 · A-03, A-02 · FX-05 · P-08, R-25, R-32 · Q-15 · T-43. The Administration section in the settings panel.
-- Normal result: View the available administration sections. Change the permitted parameters and compare the result after a repeated read. Billing is only for the owner.
+- Normal result: View the available administration sections. Change the permitted parameters and compare the result after a repeated read. Billing is only for the owner. The plan is chosen in S-22.plans, confirmed in S-22.checkout and paid for on the page of the provider X-04.
 - Exit without a result: cancel returns to the point of call. For a write, refusal, check and continuation follow section 06. On expiry, sign-in with a check of the original address.
 
 | Step | From where and under what condition | Participant and U, or system trigger | What happens at once | After the response or event | Next step or outcome |
@@ -3561,9 +3563,21 @@ The state of a step is the point where the listed U are available. The entry on 
 | W-43.06 | W-40.01 → Security | [U-0723, U-0725–U-0726, U-0728](#u-0723) | [S-22.security](#scene-s-22-security) | Security | By choice → W-01.02 |
 | W-43.08 | W-40.01 → API | [U-0734–U-0737](#u-0734) | [S-22.api](#scene-s-22-api) | API | By choice → W-39.12 |
 | W-43.09 | W-40.01 → Applications | — | [S-22.apps](#scene-s-22-apps) | Applications | The outcome of the chosen action. Without navigation the current screen stays |
-| W-43.10 | W-40.01 → Billing | [U-0740–U-0742](#u-0740) | [S-22.billing](#scene-s-22-billing) | Billing | By choice → W-43.11 |
-| W-43.11 | W-40.01 → Usage & limits | [U-0743, U-0745–U-0746](#u-0743) | [S-22.usage](#scene-s-22-usage) | Usage and limits | By choice → W-43.10 |
+| W-43.10 | W-40.01 → Billing | [U-0740–U-0742](#u-0740) | [S-22.billing](#scene-s-22-billing) | Billing | By choice → W-43.11, W-43.13, W-43.14 |
+| W-43.11 | W-40.01 → Usage & limits | [U-0743, U-0745–U-0746](#u-0743), [U-1168](#u-1168) | [S-22.usage](#scene-s-22-usage) | Usage and limits | By choice → W-43.10, W-43.13 |
 | W-43.12 | W-40.01 → Import & export | [U-0748–U-0749](#u-0748) | [S-22.import](#scene-s-22-import) | Import and export | The outcome of the chosen action. Without navigation the current screen stays |
+| W-43.13 | W-43.10 → All plans, Switch plan…, View all plans | [U-1154–U-1157](#u-1154) | [S-22.plans](#scene-s-22-plans) | Plan comparison | By choice → W-43.14, W-43.20, W-43.22 |
+| W-43.14 | W-43.10 → Upgrade now, or W-43.13 → Upgrade | [U-1158–U-1159](#u-1158) | [S-22.checkout](#scene-s-22-checkout) | Confirmation of the plan with the price and the billing email | Continue → W-43.15, without a provider W-43.24 |
+| W-43.15 | W-43.14 → Continue, or Continue payment, Pay now, Manage | System trigger | Page of the provider [X-04](#x-04) in the same tab | It is not a screen of Parallel and is not built. The card, tax and final amount are there | Return → W-43.16, W-43.17, W-43.18 or W-43.19 by Q-15 |
+| W-43.16 | W-43.15 → The payment is not confirmed yet | [U-1160](#u-1160) | [S-22.paypending](#scene-s-22-paypending) | The previous plan works, the waiting is visible | J-07 → W-43.17 or W-43.18 without a reload |
+| W-43.17 | W-43.15 or W-43.16 → The payment is confirmed | [U-1161–U-1162](#u-1161), [U-1167](#u-1167) | [S-22.paid](#scene-s-22-paid) | The new plan and its limits, an invoice in the list, N-07 | By choice → W-43.13, W-43.15 |
+| W-43.18 | W-43.15 or W-43.16 → The payment is refused | [U-1163](#u-1163) | [S-22.payfailed](#scene-s-22-payfailed) | The previous plan, a message and a repeat | U-1163 → W-43.14 with a new attempt |
+| W-43.19 | W-43.15 → Back without payment | System trigger | [S-22.billing](#scene-s-22-billing) | Billing as before the attempt, without an error or an invoice. The unfinished checkout is closed | By choice → W-43.14 |
+| W-43.20 | W-43.13, W-41 or W-42 → Start free trial | [U-1164](#u-1164) | [S-22.trial](#scene-s-22-trial) | Business for 30 days without a charge | U-1164 → W-43.14. After 720 hours, the previous plan |
+| W-43.21 | W-43.17 → The renewal is not paid | [U-1165](#u-1165) | [S-22.overdue](#scene-s-22-overdue) | The plan works for 7 more days | Pay now → W-43.15. After 7 days, Free |
+| W-43.22 | W-43.13 → Switch to Free, Switch to Basic | [U-1166](#u-1166) | [S-22.downgrade](#scene-s-22-downgrade) | The date and the limits after the switch | Confirmation → W-43.17 with the scheduled switch |
+| W-43.23 | Creation above the limit of the plan | [U-1168](#u-1168) | [S-02.limit](#scene-s-02-limit) | The form stays with its text and a message about the limit | U-1168 → W-43.13 |
+| W-43.24 | W-43.14 or Start free trial → No provider is configured | U-1128 | [S-22.paydemo](#scene-s-22-paydemo) | The notice of the [Demo mode](#s13-demo) | Close → W-43.10 |
 
 <a id="wf-44"></a>
 
@@ -3682,7 +3696,7 @@ Internal addresses from 09.1 open in the current tab, a modifier on click opens 
 | U-0094 | S-02.empty#a0094 · "More properties" | Click / Enter | P-03 | Local | Due date, link, recurrence, sub-issues | W-06 · T-06 |
 | U-0095 | S-02.empty#a0095 · "Attach file" | Click / Enter | P-03 | K-27 | System file selection dialog. The file appears as an attachment | W-06 · T-06 |
 | U-0096 | S-02.empty#a0096 · "Create more" | Click / Enter | P-03 | K-82 | If on, the form stays open and empty after creation | W-06 · T-06 |
-| U-0097 | S-02.empty#a0097 · "Create issue" | Click / Enter | P-03 | K-10 | Title check, then creation. Create more on → S-02.created, off → S-01.created with one message. Failure → S-02.retry. | W-06 · T-06 |
+| U-0097 | S-02.empty#a0097 · "Create issue" | Click / Enter | P-03 | K-10 | Title check, then creation. Create more on → S-02.created, off → S-01.created with one message. Failure → S-02.retry. The plan limit is reached → S-02.limit. | W-06 · T-06 |
 | U-0098 | S-02.empty#a0098 · Click outside the dialog, Esc | Outside / Esc | P-03 | Local | The same as Close | W-06 · T-06 |
 | U-0099 | S-02.filled#a0099 · "Save as draft" <a id="u-0099"></a> | Click / Enter | P-06 | K-25 | Saves the draft and closes the form | W-06 · T-06 |
 | U-0100 | S-02.ready#a0100 · "In Progress" <a id="u-0100"></a> | Click / Enter | P-03 | W-07.01 · S-02.status | Opens "Choose status" | W-06 · T-06 |
@@ -4223,7 +4237,7 @@ Internal addresses from 09.1 open in the current tab, a modifier on click opens 
 | U-0662 | S-22.ilabelnew#a0662 · Fields: "Label name", "Label description" | Input, Tab, Enter | P-08 | Local | The name is required. The dot on the left changes the color | W-41 · T-41 |
 | U-0663 | S-22.ilabelnew#a0663 · "Save" | Click / Enter | P-04 | K-67 · W-41.01 · S-22.ilabels | The label is in the list and in all label choices | W-41 · T-41 |
 | U-0665 | S-22.itemplates#a0665 · "New template" <a id="u-0665"></a> | Click / Enter | P-08 | W-45.11 · S-22.ttemplatenew | Template form | W-41 · T-41 |
-| U-0667 | S-22.slas#a0667 · "Start free trial" <a id="u-0667"></a> | Click / Enter | P-09 | K-77 · W-43.10 · S-22.billing | Turns on the trial plan | W-41 · T-41 |
+| U-0667 | S-22.slas#a0667 · "Start free trial" <a id="u-0667"></a> | Click / Enter | P-09 | K-77 · W-43.20 · S-22.trial | Turns on the trial plan | W-41 · T-41 |
 | U-0668 | S-22.slas#a0668 · "Add rule" | Click / Enter | P-08 | Local | Unavailable until the plan is changed | W-41 · T-41 |
 | U-0669 | S-22.plabels#a0669 · New: "New group", "New label" <a id="u-0669"></a> | Click / Enter | P-04 | K-67 · W-41.02 · S-22.ilabelnew | New label row | W-41 · T-41 |
 | U-0670 | S-22.ptemplates#a0670 · "New template" <a id="u-0670"></a> | Click / Enter | P-08 | W-25.01 · S-07.empty | Project template form | W-41 · T-41 |
@@ -4231,7 +4245,7 @@ Internal addresses from 09.1 open in the current tab, a modifier on click opens 
 | U-0673 | S-22.pupdates#a0673 · "Edit" <a id="u-0673"></a> | Click / Enter | P-08 | K-08 | How often to expect an update and whom to ask | W-41 · T-41 |
 | U-0674 | S-22.pupdates#a0674 · "Connect" | Click / Enter | P-08 | [Demo mode](#s13-demo) | Toast about Slack | W-41 · T-41 |
 | U-0675 | S-22.ai#a0675 · "Open" <a id="u-0675"></a> | Click / Enter | P-08 | W-43.11 · S-22.usage | Detailed page | W-42 · T-42 |
-| U-0676 | S-22.ai#a0676 · "Start free trial" | Click / Enter | P-09 | K-77 · W-43.10 · S-22.billing | Trial plan | W-42 · T-42 |
+| U-0676 | S-22.ai#a0676 · "Start free trial" | Click / Enter | P-09 | K-77 · W-43.20 · S-22.trial | Trial plan | W-42 · T-42 |
 | U-0678 | S-22.ai#a0678 · "Enabled" | Click / Enter | P-08 | K-08 | Who has access to the agent | W-42 · T-42 |
 | U-0684 | S-22.autos#a0684 · "Manage credits" <a id="u-0684"></a> | Click / Enter | P-08 | W-43.11 · S-22.usage | Usage and limits | W-42 · T-42 |
 | U-0685 | S-22.autos#a0685 · "Enabled" | Click / Enter | P-08 | K-08 | Turns on the agent in automations | W-42 · T-42 |
@@ -4262,8 +4276,8 @@ Internal addresses from 09.1 open in the current tab, a modifier on click opens 
 | U-0735 | S-22.api#a0735 · "New webhook" | Click / Enter | P-08 | K-65 | Address and list of events | W-43 · T-43 |
 | U-0736 | S-22.api#a0736 · "All members" | Click / Enter | P-08 | K-08 | Who can create keys | W-43 · T-43 |
 | U-0737 | S-22.api#a0737 · "Open preferences" | Click / Enter | P-08 | W-39.12 · S-21.security | Personal keys | W-43 · T-43 |
-| U-0740 | S-22.billing#a0740 · Plans: "All plans", "Switch plan…", "View all plans" <a id="u-0740"></a> | Click / Enter | P-09 | Q-15 | Opens the available plan comparison. The subscription change is made by the Owner. | W-43 · T-43 |
-| U-0741 | S-22.billing#a0741 · "Upgrade now" | Click / Enter | P-09 | K-77 | Opens checkout X-04 only for the Owner. The new plan applies after payment reconciliation and delivery of the terms. | W-43 · T-43 |
+| U-0740 | S-22.billing#a0740 · Plans: "All plans", "Switch plan…", "View all plans" <a id="u-0740"></a> | Click / Enter | P-09 | Q-15 · W-43.13 · S-22.plans | Opens the plan comparison. The subscription change is made by the Owner. | W-43 · T-43 |
+| U-0741 | S-22.billing#a0741 · "Upgrade now" | Click / Enter | P-09 | Q-15 · W-43.14 · S-22.checkout | Opens the confirmation with the next plan, only for the Owner. The payment starts with U-1159. | W-43 · T-43 |
 | U-0742 | S-22.billing#a0742 · "Open" | Click / Enter | P-08 | W-43.11 · S-22.usage | Opens "Usage and limits" | W-43 · T-43 |
 | U-0743 | S-22.usage#a0743 · "Open" <a id="u-0743"></a> | Click / Enter | P-08 | W-43.10 · S-22.billing | Billing page | W-43 · T-43 |
 | U-0745 | S-22.usage#a0745 · Credits: "Add credits", "Manage" | Click / Enter | P-09 | K-77 | Purchase of credits and automatic top-up | W-43 · T-43 |
@@ -4442,6 +4456,21 @@ Internal addresses from 09.1 open in the current tab, a modifier on click opens 
 | U-1151 | S-19.signup · "Terms of Service" <a id="u-1151"></a> | Click / Enter | P-01 | [Documents](#s13-legal) | Dialog with the terms over sign-up, the entered data is kept | W-02 · T-02 |
 | U-1152 | S-19.signup · "Privacy Policy" | Click / Enter | P-01 | [Documents](#s13-legal) | Dialog with the policy over sign-up, the entered data is kept | W-02 · T-02 |
 | U-1153 | S-05.help · "Terms of Service", "Privacy Policy" <a id="u-1153"></a> | Click / Enter | P-06 | [Documents](#s13-legal) | The same dialog over the current screen, after closing the screen is as before | W-05 · T-05 |
+| U-1154 | S-22.plans#a1154 · "Upgrade" of Basic and Business, accessible names "Upgrade to Basic", "Upgrade to Business" <a id="u-1154"></a> | Click / Enter | P-09 | Q-15 · W-43.14 · S-22.checkout | The confirmation with the chosen plan | W-43 · T-43 |
+| U-1155 | S-22.plans#a1155 · "Start free trial" | Click / Enter | P-09 | K-77 · W-43.20 · S-22.trial | Business for 30 days. The button is absent when trialUsed is true or the plan is Business or Enterprise | W-43 · T-43 |
+| U-1156 | S-22.plans#a1156 · "Contact sales" | Click / Enter | P-09 | Local | Opens a new email to the sales address from the server configuration, subject "Parallel Enterprise". Without an address, the notice of the [Demo mode](#s13-demo) | W-43 · T-43 |
+| U-1157 | S-22.plans#a1157 · "Switch to Free", "Switch to Basic" | Click / Enter | P-09 | Q-15 · W-43.22 · S-22.downgrade | The confirmation of a lower plan. Only for plans below the current one | W-43 · T-43 |
+| U-1158 | S-22.checkout#a1158 · "Billing email" <a id="u-1158"></a> | Input | P-09 | Local | One address by the rule of #email, at first the address of the owner. An error "Check this address: {email}" under the field | W-43 · T-43 |
+| U-1159 | S-22.checkout#a1159 · "Continue" | Click / Enter | P-09 | K-77 · X-04 | Opens the page of the provider in the same tab. While waiting the button is blocked, a repeated press does not create a second checkout. If the quote changed, the new amount is shown and a new press is required | W-43 · T-43 |
+| U-1160 | S-22.paypending#a1160 · "Continue payment" <a id="u-1160"></a> | Click / Enter | P-09 | K-77 · X-04 | Opens the page of the same attempt, a second charge is impossible | W-43 · T-43 |
+| U-1161 | S-22.paid#a1161 · "Manage", also in S-22.overdue <a id="u-1161"></a> | Click / Enter | P-09 | K-77 · X-04 | Opens the portal of the provider. Return → /settings/billing | W-43 · T-43 |
+| U-1162 | S-22.paid#a1162 · "Open invoice", also in S-22.overdue | Click / Enter | P-09 | K-77 · X-04 | Opens the invoice at the provider in a new tab | W-43 · T-43 |
+| U-1163 | S-22.payfailed#a1163 · "Try again" <a id="u-1163"></a> | Click / Enter | P-09 | Q-15 · W-43.14 · S-22.checkout | The confirmation with the same plan and a new attempt | W-43 · T-43 |
+| U-1164 | S-22.trial#a1164 · "Choose Business" <a id="u-1164"></a> | Click / Enter | P-09 | Q-15 · W-43.14 · S-22.checkout | The confirmation with Business. The paid period starts after the payment | W-43 · T-43 |
+| U-1165 | S-22.overdue#a1165 · "Pay now" <a id="u-1165"></a> | Click / Enter | P-09 | K-77 · X-04 | Opens the unpaid invoice at the provider, it does not create a new one | W-43 · T-43 |
+| U-1166 | S-22.downgrade#a1166 · "Switch to Free", "Switch to Basic" <a id="u-1166"></a> | Click / Enter | P-09 | K-77 · W-43.17 · S-22.paid | Schedules the plan for the end of the paid period, S-22.paid#scheduled | W-43 · T-43 |
+| U-1167 | S-22.paid#a1167 · "Keep Basic" <a id="u-1167"></a> | Click / Enter | P-09 | K-77 | Removes the scheduled switch. The name has the current plan | W-43 · T-43 |
+| U-1168 | S-22.usage#a1168 · "View plans", also in S-02.limit <a id="u-1168"></a> | Click / Enter | P-09 | Q-15 · W-43.13 · S-22.plans | The plan comparison over the current screen. The text of an open form is kept | W-43 · T-43 |
 
 ### Detailed field card, if the field has its own behavior
 
@@ -4913,6 +4942,7 @@ The unit is one scene key on the map. In the "In place" context, the address and
 | S-02.created | [Created, "Create more" is on](#scene-s-02-created) · S-02.empty | FX-03 · VP-01 · A-03 | In place · W-06.04 · Title and description entered, then Properties set, then Create issue, then Yes | U-0103–U-0104 | By U, Esc to the anchor | T-06 |
 | S-02.closed | [Form closed, one issue in the list](#scene-s-02-closed) · S-02.empty | FX-01 · VP-01 · A-02 | /team/COR/all · W-02.05 · Continue with email, then Continue with email, then Yes, then Link opened, then Workspace created | U-0026–U-0038 | By U, Esc to the anchor | T-02 |
 | S-02.retry | [Could not create](#scene-s-02-retry) · S-02.ready | FX-03 · VP-01 · A-03 | In place · W-06.06 · W-06.03 → Network error | U-0812 | By U, Esc to the anchor | T-06 |
+| S-02.limit | [Limit reached](#scene-s-02-limit) · S-02.retry | FX-07 · VP-01 · A-03 | In place · W-43.23 · Create issue when 250 issues exist | U-1168 | By U, Esc to the anchor | T-43 |
 | S-03.assigned | [Assigned to me](#scene-s-03-assigned) · full record | FX-02 · VP-01 · A-03 | /my-issues/assigned · W-10.01 | U-0138–U-0148 | By U, Back to the source | T-10 |
 | S-03.created | [Created by me](#scene-s-03-created) · S-03.assigned | FX-02 · VP-01 · A-03 | /my-issues/created · W-10.02 · Created | U-0149–U-0150 | By U, Esc to the anchor | T-10 |
 | S-03.activity | [Activity](#scene-s-03-activity) · S-03.created | FX-02 · VP-01 · A-03 | /my-issues/activity · W-10.03 · Activity | U-1103 | By U, Esc to the anchor | T-10 |
@@ -5045,8 +5075,17 @@ The unit is one scene key on the map. In the "In place" context, the address and
 | S-22.api | [API](#scene-s-22-api) · full record | FX-05 · VP-01 · A-03 | /settings/api · W-43.08 · Click on the section, then API | U-0734–U-0737 | By U, Back to the source | T-43 |
 | S-22.apps | [Applications](#scene-s-22-apps) · full record | FX-05 · VP-01 · A-03 | /settings/applications · W-43.09 · Click on the section, then Applications | — | By U, Back to the source | T-43 |
 | S-22.billing | [Billing](#scene-s-22-billing) · full record | FX-05 · VP-01 · A-02 | /settings/billing · W-43.10 · Click on the section, then Billing | U-0740–U-0742 | By U, Back to the source | T-43 |
-| S-22.usage | [Usage and limits](#scene-s-22-usage) · full record | FX-05 · VP-01 · A-02 | /settings/usage · W-43.11 · Click on the section, then Usage & limits | U-0743, U-0745–U-0746 | By U, Back to the source | T-43 |
+| S-22.usage | [Usage and limits](#scene-s-22-usage) · full record | FX-05 · VP-01 · A-02 | /settings/usage · W-43.11 · Click on the section, then Usage & limits | U-0743, U-0745–U-0746, U-1168 | By U, Back to the source | T-43 |
 | S-22.import | [Import and export](#scene-s-22-import) · full record | FX-05 · VP-01 · A-03 | /settings/import-export · W-43.12 · Click on the section, then Import & export | U-0748–U-0749 | By U, Back to the source | T-43 |
+| S-22.plans | [All plans](#scene-s-22-plans) · S-22.billing | FX-05 · VP-01 · A-02 | In place · W-43.13 · All plans, Switch plan… or View all plans | U-1154–U-1157 | By U, Esc to the anchor | T-43 |
+| S-22.checkout | [Confirm the plan](#scene-s-22-checkout) · S-22.billing | FX-05 · VP-01 · A-02 | In place · W-43.14 · Upgrade now, or Upgrade in the comparison | U-1158–U-1159 | By U, Esc to the anchor | T-43 |
+| S-22.paypending | [Payment pending](#scene-s-22-paypending) · S-22.billing | FX-05 · VP-01 · A-02 | /settings/billing · W-43.16 · Return from the provider before the confirmation | U-0740, U-1160 | By U, Back to the source | T-43 |
+| S-22.paid | [Paid plan](#scene-s-22-paid) · S-22.billing | FX-05 · VP-01 · A-02 | /settings/billing · W-43.17 · The payment is confirmed | U-0740–U-0742, U-1161–U-1162, U-1167 | By U, Back to the source | T-43 |
+| S-22.payfailed | [Payment did not go through](#scene-s-22-payfailed) · S-22.billing | FX-05 · VP-01 · A-02 | /settings/billing · W-43.18 · The payment is refused | U-0740, U-1163 | By U, Back to the source | T-43 |
+| S-22.trial | [Business trial](#scene-s-22-trial) · S-22.billing | FX-05 · VP-01 · A-02 | /settings/billing · W-43.20 · Start free trial | U-0740, U-1164 | By U, Back to the source | T-43 |
+| S-22.overdue | [Payment overdue](#scene-s-22-overdue) · S-22.paid | FX-05 · VP-01 · A-02 | /settings/billing · W-43.21 · The renewal is not paid | U-0740, U-1161–U-1162, U-1165 | By U, Back to the source | T-43 |
+| S-22.downgrade | [Switch to a lower plan](#scene-s-22-downgrade) · S-22.paid | FX-05 · VP-01 · A-02 | In place · W-43.22 · Switch to Free or Switch to Basic in the comparison | U-1166 | By U, Esc to the anchor | T-43 |
+| S-22.paydemo | [No payment provider](#scene-s-22-paydemo) · S-22.billing | FX-05 · VP-01 · A-02 | In place · W-43.24 · Continue or Start free trial without a provider | U-1128 | By U, Esc to the anchor | T-43 |
 | S-22.team | [Team settings](#scene-s-22-team) · full record | FX-05 · VP-01 · A-03 | /settings/teams/COR · W-44.01 | U-0750–U-0751 | By U, Back to the source | T-44 |
 | S-22.tgeneral | [General](#scene-s-22-tgeneral) · full record | FX-05 · VP-01 · A-03 | /settings/teams/COR/general · W-45.01 · Click on the row, then General | U-0752–U-0755 | By U, Back to the source | T-45 |
 | S-22.tmembers | [Team members](#scene-s-22-tmembers) · full record | FX-05 · VP-01 · A-03 | /settings/teams/COR/members · W-45.02 · Click on the row, then Members | U-0756–U-0757 | By U, Back to the source | T-45 |
@@ -5064,7 +5103,7 @@ The unit is one scene key on the map. In the "In place" context, the address and
 | Data | Loading, empty, filter, limit, last page by the matrix below. On a partial response, apply the error only to the zone | S-14 without internal requests |
 | Controls | C-08, C-09, C-19, C-23 at rest, hover, focus, pressed. S-01.selected, S-01.drag | Decoration is not available for interaction |
 | Overlays | S-01.ctx and submenus, S-02.drafts, S-04.cmd, C-19–C-22, C-29 | The public demo has no active buttons of the working example |
-| Input | S-02.empty, S-02.filled, S-02.ready, S-02.retry, S-15.invalid, S-19.lerror and the common text conflict | Reading a snapshot without a form |
+| Input | S-02.empty, S-02.filled, S-02.ready, S-02.retry, S-02.limit, S-15.invalid, S-19.lerror and the common text conflict | Reading a snapshot without a form |
 | Access | P-01–P-12, C-09 disabled, S-14.page, limited access, expiry, refusal | Someone else's target does not get an explanatory name |
 | Failure | S-16.failed, S-02.retry, C-22, Q-18 and the table in 06 | A local operation without a network does not wait for the server to apply it |
 
@@ -5119,7 +5158,7 @@ The base sequence of layers is #root → navigation and work → content → fix
 
 | Parameter | Value |
 | --- | --- |
-| Description status and source | SEEN: composition and transitions SRC-01, STATED coordinates from SRC-02. DESIGNED from SRC-03 for the 20 listed below and the DEC corrections. Target tolerance ±1 CSS px. There are no measurements of a running service. |
+| Description status and source | SEEN: composition and transitions SRC-01, STATED coordinates from SRC-02. DESIGNED from SRC-03 for the 30 listed below and the DEC corrections. Target tolerance ±1 CSS px. There are no measurements of a running service. |
 | Environment and data | VP-01, en-US, 2026-12-24 14:57 Europe/Kyiv, Light. The Harbor workspace and the plan by FX from 15.1. An external page has no work area. A and FX are printed at each expanded entry, P and Q are below. |
 | How to get there | The exact step W and the available U are in the row of the specific state. The address and the action for entry are in the row of the same name in 09. "In place" keeps the original path. Transitions per 08. |
 | Observation point | In an ordinary scene all Q are ready, the position is at the start, there is no selection, the pointer is at (1,1). In a popup scene only the listed layers are visible, the cursor is at the center of the selected item or on the calling button. In a transitional state the input is already reflected, the response is not yet received. The focus of the current scene is stronger than the general rule. |
@@ -5150,7 +5189,7 @@ The base sequence of layers is #root → navigation and work → content → fix
 | S-21 | Over the previous page, the Preferences dialog. The narrow left column determines the section, on the right are groups of settings with explanations and controls at the right. Changes are visible at once. | Q-14 · P-06 | The first field of the top dialog, otherwise the first available command |
 | S-22 | The section sidebar replaces the normal navigation. In the center, columns with a short heading and cards of rows, on the right switches, current values or actions. Dense tables use the full working width. | Q-14 · P-08 | Top of the content, the active section is visible on the left |
 
-The main basis DESIGNED covers S-19.check, S-19.expired, S-19.unknown, S-19.verify, S-19.workspace, S-19.existing, S-02.retry, S-01.drag, S-01.no-match, S-05.open, S-05.snoozed, S-05.removed, S-05.caught-up, S-13.none, S-16.stream, S-16.change, S-16.failed, S-17.editor, S-15.pending, S-15.invalid. For the rest, the design was completed for adaptation, keyboard focus, time boundaries, the link with permissions and the refinements from [section 16](#s16). In versions for the other theme the geometry is kept.
+The main basis DESIGNED covers S-19.check, S-19.expired, S-19.unknown, S-19.verify, S-19.workspace, S-19.existing, S-02.retry, S-01.drag, S-01.no-match, S-05.open, S-05.snoozed, S-05.removed, S-05.caught-up, S-13.none, S-16.stream, S-16.change, S-16.failed, S-17.editor, S-15.pending, S-15.invalid, S-02.limit, S-22.plans, S-22.checkout, S-22.paypending, S-22.paid, S-22.payfailed, S-22.trial, S-22.overdue, S-22.downgrade, S-22.paydemo. For the rest, the design was completed for adaptation, keyboard focus, time boundaries, the link with permissions and the refinements from [section 16](#s16). In versions for the other theme the geometry is kept.
 
 ### 11.3. Full state
 
@@ -6734,7 +6773,7 @@ In a chain after COR- the same prefix repeats. This block sets the content and t
 
 #### S-22.usage · Usage and limits
 
-**Zone #root · Usage and limits**: H-02 · FX-05 · VP-01 · A-02 · W-43.11 · Q-14 · U-0743, U-0745–U-0746.
+**Zone #root · Usage and limits**: H-02 · FX-05 · VP-01 · A-02 · W-43.11 · Q-14, Q-15 · U-0743, U-0745–U-0746, U-1168.
 
 | Key in order | Role, C and variant | x, y, w, h or anchoring | Text, icon or Q.field with an FX example | Style and difference from C | U or static |
 | --- | --- | --- | --- | --- | --- |
@@ -6760,6 +6799,16 @@ In a chain after COR- the same prefix repeats. This block sets the content and t
 | #vusage-20 ← #vusage-19 | Part C-26 | x 678 y 500 h 20 | "Spend limits" | By role | Static |
 | #vusage-21 ← #vusage-19 | Part C-26 | x 678 y 520 h 20 | "Manage spend limits across your workspace" in small gray | With the stated tone | Static |
 | #vusage-22 ← #vusage-19 | Part C-26 | x 1174 y 506 h 28 | "No limits set" in small gray, icon `chevron-right` | With the stated tone | U-0746 |
+| #vusage-23 ← #vusage-02 | Content | x 673 y 593 h 24 | "Workspace limits" (15 px, semibold) | By role | Static |
+| #vusage-24 ← #vusage-02 | Content | x 673 y 619 h 20 | "What the Free plan includes and how much is used." in gray, the name of the current plan | With the stated tone | Static |
+| #vusage-25 ← #vusage-02 | Content | x 1203 y 611 h 28 | "View plans" | By role | U-1168 |
+| #vusage-26 ← #vusage-02 | Surface | 661, 653, 634, 162 | Card, radius 12, card background, four rows of 40 with a border between them | Local | Container |
+| #vusage-27 ← #vusage-26 | Part C-26 | x 678 y 654 h 40 | "Issues", right "18 of 250" in gray | With the stated tone | Static |
+| #vusage-28 ← #vusage-26 | Part C-26 | x 678 y 694 h 40 | "Teams", right "1 of 2" in gray | With the stated tone | Static |
+| #vusage-29 ← #vusage-26 | Part C-26 | x 678 y 734 h 40 | "Public documents", right "0 of 10" in gray | With the stated tone | Static |
+| #vusage-30 ← #vusage-26 | Part C-26 | x 678 y 774 h 40 | "File size", right "50 MB per file" in gray | With the stated tone | Static |
+
+A resource without a product limit shows only the used number and "Unlimited", for example "18 · Unlimited". At the limit the value is danger.ink. Admin sees the counters, but instead of "View plans" the text "Contact your workspace owner" in gray.
 
 <a id="scene-s-22-import"></a>
 
@@ -9865,6 +9914,18 @@ S-01.created shows a queue of two confirmations of already created records of FX
 | 1 | Replace | #vempty-12 | In #vempty-08 · x 505 y 330 h 28 | C-09 · bordered icon button `paperclip` "Attach file" · right: switch off, small, "Create more" in gray, primary button "Create issue", focus Create issue · U-0095–U-0096, U-0812 |
 | 3 | Add | #vfailed | In #vempty-08 · x 505 y 286 h 20 | Content · "Could not create the issue. Try again." danger.ink, 13/20 · Static |
 
+<a id="scene-s-02-limit"></a>
+
+#### S-02.limit · Limit reached
+
+**S-02.limit** inherits S-02.retry. Entry FX-07 · VP-01 · A-03 · W-43.23 · U-1168. Focus on View plans, the text of the form stays.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Replace | #vfailed | In #vempty-08 · x 505 y 286 h 20 | Content · "Issues limit reached (250)." danger.ink, 13/20, after a gap of 6 the underlined button "View plans" · U-1168 |
+
+"View plans" is for the Owner. Others see "Contact your workspace owner" in its place, without a link.
+
 <a id="scene-s-01-drag"></a>
 
 #### S-01.drag · Card in another column
@@ -10126,6 +10187,196 @@ S-01.created shows a queue of two confirmations of already created records of FX
 | 2 | Replace | #vinvite-07 | In #vinvite-02 · x 598 y 442 h 28 | C-09 · primary button "Send invites" disabled · U-0831 |
 | 5 | Add | #verror | In #vinvite-02 · x 598 y 410 h 16 | Content · "Check this address: ana@harbor" 12/16 danger.ink · Static |
 
+<a id="scene-s-22-plans"></a>
+
+#### S-22.plans · All plans
+
+**S-22.plans** inherits S-22.billing. Entry FX-05 · VP-01 · A-02 · W-43.13 · U-1154–U-1157. Focus on the first available button of a plan, the background is blocked.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Add | #vplans-01 | In #root · 0, 0, W, H | Backdrop · The screen under the dialog is dimmed, a click closes it · U-1128 |
+| 2 | Add | #vplans-02 | In #root · 460, 256, 800, 424 | C-20 · Dialog "Plans" · U-1032–U-1033 |
+| 3 | Add | #vplans-03 | In #vplans-02 · x 481 y 279 h 24 | Content · "Plans" (15 px, semibold) · Static |
+| 4 | Add | #vplans-04 | In #vplans-02 · x 1211 y 277 w 28 h 28 | C-09 · borderless button icon `x` "Close" · U-1128 |
+| 5 | Add | #vplans-05 | In #vplans-02 · x 481 y 307 h 20 | Content · "Limits apply to each workspace. The price is per user, guests are free." in gray · Static |
+| 6 | Add | #vplans-06 | In #vplans-02 · 481, 347, 180, 280 | Surface · Card "Free", radius 12, card background, padding 14 · Container |
+| 7 | Add | #vplans-07 | In #vplans-06 · x 496 y 362 h 20 | Content · "Free" (13 px, semibold), at y 390 "$0" (19 px, semibold), at y 414 "for all users" in small gray · Static |
+| 8 | Add | #vplans-08 | In #vplans-06 · x 496 y 442 w 150 h 28 | C-09 · button "Current plan", inactive, muted background · Static |
+| 9 | Add | #vplans-09 | In #vplans-06 · x 496 y 514 w 150 | Content · small gray rows with icon `check` 12 px, step 22: "250 issues", "2 teams", "50 MB per file", "10 public documents" · Static |
+| 10 | Add | #vplans-10 | In #vplans-02 · 674, 347, 180, 280 | Surface · Card "Basic", radius 12, card background, padding 14 · Container |
+| 11 | Add | #vplans-11 | In #vplans-10 · x 688 y 362 h 20 | Content · "Basic" (13 px, semibold), at y 390 "$12" (19 px, semibold), at y 414 "per user/mo" in small gray · Static |
+| 12 | Add | #vplans-12 | In #vplans-10 · x 688 y 442 w 150 h 28 | C-09 · primary button "Upgrade" · U-1154 |
+| 13 | Add | #vplans-13 | In #vplans-10 · x 688 y 514 w 150 | Content · small gray rows with icon `check` 12 px, step 22: "Unlimited issues", "5 teams", "5 GB per file", "100 public documents" · Static |
+| 14 | Add | #vplans-14 | In #vplans-02 · 866, 347, 180, 280 | Surface · Card "Business", radius 12, card background, padding 14 · Container |
+| 15 | Add | #vplans-15 | In #vplans-14 · x 881 y 362 h 20 | Content · "Business" (13 px, semibold), at y 390 "$18" (19 px, semibold), at y 414 "per user/mo" in small gray · Static |
+| 16 | Add | #vplans-16 | In #vplans-14 · x 881 y 442 w 150 h 28 | C-09 · outline button "Upgrade", below it at y 474 borderless "Start free trial" · U-1154–U-1155 |
+| 17 | Add | #vplans-17 | In #vplans-14 · x 881 y 514 w 150 | Content · small gray rows with icon `check` 12 px, step 22: "Unlimited issues", "Unlimited teams", "5 GB per file", "Unlimited public documents" · Static |
+| 18 | Add | #vplans-18 | In #vplans-02 · 1058, 347, 180, 280 | Surface · Card "Enterprise", radius 12, card background, padding 14 · Container |
+| 19 | Add | #vplans-19 | In #vplans-18 · x 1074 y 362 h 20 | Content · "Enterprise" (13 px, semibold), at y 390 "Custom" (19 px, semibold), at y 414 "agreed separately" in small gray · Static |
+| 20 | Add | #vplans-20 | In #vplans-18 · x 1074 y 442 w 150 h 28 | C-09 · outline button "Contact sales" · U-1156 |
+| 21 | Add | #vplans-21 | In #vplans-18 · x 1074 y 514 w 150 | Content · small gray rows with icon `check` 12 px, step 22: "Unlimited issues", "Unlimited teams", "5 GB per file", "Unlimited public documents" · Static |
+| 22 | Add | #vplans-22 | In #vplans-02 · x 481 y 643 h 16 | Content · "Prices exclude tax. The final amount and currency are shown at checkout." in small gray · Static |
+
+The current plan has the inactive "Current plan". Lower plans have the outline "Switch to Free" or "Switch to Basic" U-1157, higher ones "Upgrade". When the trial is used, "Start free trial" is absent and its place stays empty. Without a quote the price is "Price unavailable" and the button is inactive. Without P-09 the buttons are absent and under the heading is "Contact your workspace owner". Below 768 the columns go one under another in the same order.
+
+<a id="scene-s-22-checkout"></a>
+
+#### S-22.checkout · Confirm the plan
+
+**S-22.checkout** inherits S-22.billing. Entry FX-05 · VP-01 · A-02 · W-43.14 · U-1158–U-1159. Focus on Continue, the background is blocked.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Add | #vcheckout-01 | In #root · 0, 0, W, H | Backdrop · The screen under the dialog is dimmed, a click closes it · U-1128 |
+| 2 | Add | #vcheckout-02 | In #root · 621, 297, 478, 341 | C-20 · Dialog "Upgrade to Basic" · U-1032–U-1033 |
+| 3 | Add | #vcheckout-03 | In #vcheckout-02 · x 642 y 320 h 24 | Content · "Upgrade to Basic" (15 px, semibold), the name of the chosen plan · Static |
+| 4 | Add | #vcheckout-04 | In #vcheckout-02 · x 1050 y 318 w 28 h 28 | C-09 · borderless button icon `x` "Close" · U-1128 |
+| 5 | Add | #vcheckout-05 | In #vcheckout-02 · x 642 y 358 h 28 | Content · "1 user × $12" in gray, right "$12.00" · Static |
+| 6 | Add | #vcheckout-06 | In #vcheckout-02 · x 642 y 386 h 28 | Content · "Billing period" in gray, right "Dec 24, 2026 – Jan 24, 2027" · Static |
+| 7 | Add | #vcheckout-07 | In #vcheckout-02 · x 642 y 427 h 28 | Content · border above, semibold "Total before tax", right "$12.00" · Static |
+| 8 | Add | #vcheckout-08 | In #vcheckout-02 · x 642 y 467 h 20 | Content · "Billing email" · Static |
+| 9 | Add | #vcheckout-09 | In #vcheckout-02 · x 642 y 493 w 436 h 32 | C-13 · field "jonas@harbor.example" · U-1158 |
+| 10 | Add | #vcheckout-10 | In #vcheckout-02 · x 642 y 537 h 32 | Content · "You enter the card on the payment provider’s page. Your plan changes after the payment is confirmed." in small gray, two lines · Static |
+| 11 | Add | #vcheckout-11 | In #vcheckout-02 · x 923 y 589 h 28 | C-09 · button "Cancel", primary button "Continue" · U-1033, U-1159 |
+
+The rows come from the quote. For an upgrade of a paid plan the rows are the payment for the rest of the period, for example "Business until Jan 24, 2027".
+
+<a id="scene-s-22-paypending"></a>
+
+#### S-22.paypending · Payment pending
+
+**S-22.paypending** inherits S-22.billing. Entry FX-05 · VP-01 · A-02 · W-43.16 · U-0740, U-1160. Top of the content, the active section is visible on the left.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Change | #vbilling-11 | In #vbilling-02 · 661, 239, 634, 66 | Surface · The same card with a message instead of the offer · Container |
+| 2 | Remove | #vbilling-12, #vbilling-13, #vbilling-14, #vbilling-15, #vbilling-16, #vbilling-17, #vbilling-18, #vbilling-19, #vbilling-20, #vbilling-22, #vbilling-23, #vbilling-24 | From #vbilling-11 | The parts of the upgrade card |
+| 3 | Add | #vpaypending-01 | In #vbilling-11 · x 678 y 252 h 20 | Part C-26 · "Payment pending" · Static |
+| 4 | Add | #vpaypending-02 | In #vbilling-11 · x 678 y 272 h 20 | Part C-26 · "Basic · 1 user · $12.00. Your plan changes after the payment is confirmed." in small gray · Static |
+| 5 | Add | #vpaypending-03 | In #vbilling-11 · x 1138 y 258 h 28 | Part C-26 · outline button "Continue payment" · U-1160 |
+| 6 | Change | #vbilling-25 | In #vbilling-02 · 661, 321, 634, 66 | Surface · Usage, moved with its children · Container |
+| 7 | Change | #vbilling-29 | In #vbilling-02 · x 661 y 427 h 24 | Content · "Recent invoices", moved · Static |
+| 8 | Change | #vbilling-30 | In #vbilling-02 · 661, 465, 634, 58 | Surface · Card of invoices, moved with its children · Container |
+
+The plan card stays Free. The state changes by itself after J-07, a new checkout is unavailable until then.
+
+<a id="scene-s-22-paid"></a>
+
+#### S-22.paid · Paid plan
+
+**S-22.paid** inherits S-22.billing. Entry FX-05 · VP-01 · A-02 · W-43.17 · U-0740–U-0742, U-1161–U-1162, U-1167. Top of the content, the active section is visible on the left.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Replace | #vbilling-08 | In #vbilling-07 · x 678 y 170 h 20 | Part C-26 · "Basic plan" · Static |
+| 2 | Replace | #vbilling-09 | In #vbilling-07 · x 678 y 190 h 20 | Part C-26 · "$12 per user/mo · 1 user · Renews Jan 24, 2027" in small gray · Static |
+| 3 | Change | #vbilling-10 | In #vbilling-07 · x 1078 y 176 h 28 | Part C-26 · "Switch plan…" · U-0740 |
+| 4 | Add | #vpaid-01 | In #vbilling-07 · x 1202 y 176 h 28 | Part C-26 · outline button "Manage" · U-1161 |
+| 5 | Change | #vbilling-11 | In #vbilling-02 · 661, 239, 634, 94 | Surface · Card of the next plan · Container |
+| 6 | Replace | #vbilling-12 | In #vbilling-11 · x 678 y 252 h 20 | Part C-26 · "Upgrade to Business plan" · Static |
+| 7 | Replace | #vbilling-13 | In #vbilling-11 · x 678 y 272 h 16 | Part C-26 · "$18 per user/mo" in small gray · Static |
+| 8 | Replace | #vbilling-16 | In #vbilling-11 · x 678 y 304 h 16 | Part C-26 · icon `check` 12 px, "Unlimited teams" in small gray · Static |
+| 9 | Replace | #vbilling-17 | In #vbilling-11 · x 878 y 304 h 16 | Part C-26 · icon `check` 12 px, "Unlimited issues" in small gray · Static |
+| 10 | Replace | #vbilling-18 | In #vbilling-11 · x 1078 y 304 h 16 | Part C-26 · icon `check` 12 px, "Unlimited public documents" in small gray · Static |
+| 11 | Remove | #vbilling-19, #vbilling-20, #vbilling-22, #vbilling-23, #vbilling-24 | From #vbilling-11 | The parts of the upgrade card |
+| 12 | Change | #vbilling-25 | In #vbilling-02 · 661, 349, 634, 66 | Surface · Usage, moved with its children · Container |
+| 13 | Change | #vbilling-29 | In #vbilling-02 · x 661 y 455 h 24 | Content · "Recent invoices", moved · Static |
+| 14 | Change | #vbilling-30 | In #vbilling-02 · 661, 493, 634, 58 | Surface · Card of invoices, moved with its children · Container |
+| 15 | Replace | #vbilling-31 | In #vbilling-30 · x 678 y 494 h 56 | Part C-26 · row "Dec 24, 2026", "Basic · 1 user" in gray, right "$12.00", "Paid" in small gray, borderless button icon `external-link` "Open invoice" · U-1162 |
+
+On Business the upgrade card is absent and the parts below it move up by its height and the gap. "Upgrade now" opens S-22.checkout with Business.
+
+<a id="scene-s-22-payfailed"></a>
+
+#### S-22.payfailed · Payment did not go through
+
+**S-22.payfailed** inherits S-22.billing. Entry FX-05 · VP-01 · A-02 · W-43.18 · U-0740, U-1163. Top of the content, the active section is visible on the left.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Change | #vbilling-11 | In #vbilling-02 · 661, 239, 634, 66 | Surface · The same card with a message instead of the offer · Container |
+| 2 | Remove | #vbilling-12, #vbilling-13, #vbilling-14, #vbilling-15, #vbilling-16, #vbilling-17, #vbilling-18, #vbilling-19, #vbilling-20, #vbilling-22, #vbilling-23, #vbilling-24 | From #vbilling-11 | The parts of the upgrade card |
+| 3 | Add | #vpayfailed-01 | In #vbilling-11 · x 678 y 252 h 20 | Part C-26 · "The payment did not go through." danger.ink · Static |
+| 4 | Add | #vpayfailed-02 | In #vbilling-11 · x 678 y 272 h 20 | Part C-26 · "Basic · 1 user · $12.00. Your plan is unchanged." in small gray · Static |
+| 5 | Add | #vpayfailed-03 | In #vbilling-11 · x 1071 y 258 h 28 | Part C-26 · "View all plans" · U-0740 |
+| 6 | Add | #vpayfailed-04 | In #vbilling-11 · x 1196 y 258 h 28 | Part C-26 · primary button "Try again" · U-1163 |
+| 7 | Change | #vbilling-25 | In #vbilling-02 · 661, 321, 634, 66 | Surface · Usage, moved with its children · Container |
+| 8 | Change | #vbilling-29 | In #vbilling-02 · x 661 y 427 h 24 | Content · "Recent invoices", moved · Static |
+| 9 | Change | #vbilling-30 | In #vbilling-02 · 661, 465, 634, 58 | Surface · Card of invoices, moved with its children · Container |
+
+The message stays until a new attempt or until the owner leaves Billing.
+
+<a id="scene-s-22-trial"></a>
+
+#### S-22.trial · Business trial
+
+**S-22.trial** inherits S-22.billing. Entry FX-05 · VP-01 · A-02 · W-43.20 · U-0740, U-1164. Top of the content, the active section is visible on the left.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Replace | #vbilling-08 | In #vbilling-07 · x 678 y 170 h 20 | Part C-26 · "Business trial" · Static |
+| 2 | Replace | #vbilling-09 | In #vbilling-07 · x 678 y 190 h 20 | Part C-26 · "Until Jan 23, 2027, then Free · 1 user" in small gray · Static |
+| 3 | Change | #vbilling-10 | In #vbilling-07 · x 1023 y 176 h 28 | Part C-26 · "Switch plan…" · U-0740 |
+| 4 | Add | #vtrial-01 | In #vbilling-07 · x 1147 y 176 h 28 | Part C-26 · primary button "Choose Business" · U-1164 |
+| 5 | Remove | #vbilling-11 | From #vbilling-02 | The upgrade card with its children |
+| 6 | Change | #vbilling-25 | In #vbilling-02 · 661, 239, 634, 66 | Surface · Usage, moved with its children · Container |
+| 7 | Change | #vbilling-29 | In #vbilling-02 · x 661 y 345 h 24 | Content · "Recent invoices", moved · Static |
+| 8 | Change | #vbilling-30 | In #vbilling-02 · 661, 383, 634, 58 | Surface · Card of invoices, moved with its children · Container |
+
+<a id="scene-s-22-overdue"></a>
+
+#### S-22.overdue · Payment overdue
+
+**S-22.overdue** inherits S-22.paid. Entry FX-05 · VP-01 · A-02 · W-43.21 · U-0740, U-1161–U-1162, U-1165. Top of the content, the active section is visible on the left.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Replace | #vbilling-08 | In #vbilling-07 · x 678 y 170 h 20 | Part C-26 · "Basic plan" · Static |
+| 2 | Replace | #vbilling-09 | In #vbilling-07 · x 678 y 190 h 20 | Part C-26 · "$12 per user/mo · 1 user" in small gray · Static |
+| 3 | Change | #vbilling-11 | In #vbilling-02 · 661, 239, 634, 66 | Surface · The same card with a message instead of the offer · Container |
+| 4 | Remove | #vbilling-12, #vbilling-13, #vbilling-14, #vbilling-15, #vbilling-16, #vbilling-17, #vbilling-18 | From #vbilling-11 | The parts of the upgrade card |
+| 5 | Add | #voverdue-01 | In #vbilling-11 · x 678 y 252 h 20 | Part C-26 · "Payment overdue" danger.ink · Static |
+| 6 | Add | #voverdue-02 | In #vbilling-11 · x 678 y 272 h 20 | Part C-26 · "Pay by Jan 31, 2027 to keep Basic. After that the plan is Free, your data stays." in small gray · Static |
+| 7 | Add | #voverdue-03 | In #vbilling-11 · x 1201 y 258 h 28 | Part C-26 · primary button "Pay now" · U-1165 |
+| 8 | Change | #vbilling-25 | In #vbilling-02 · 661, 321, 634, 66 | Surface · Usage, moved with its children · Container |
+| 9 | Change | #vbilling-29 | In #vbilling-02 · x 661 y 427 h 24 | Content · "Recent invoices", moved · Static |
+| 10 | Change | #vbilling-30 | In #vbilling-02 · 661, 465, 634, 114 | Surface · Card of invoices, moved with its children · Container |
+| 11 | Add | #voverdue-04 | In #vbilling-30 · x 678 y 466 h 56 | Part C-26 · first row "Jan 24, 2027", "Basic · 1 user" in gray, right "$12.00", "Overdue" in small danger.ink, icon `external-link` "Open invoice" · U-1162 |
+| 12 | Change | #vbilling-31 | In #vbilling-30 · x 678 y 522 h 56 | Part C-26 · The paid row of Dec 24, 2026 becomes the second one, a border above it · U-1162 |
+
+<a id="scene-s-22-downgrade"></a>
+
+#### S-22.downgrade · Switch to a lower plan
+
+**S-22.downgrade** inherits S-22.paid. Entry FX-05 · VP-01 · A-02 · W-43.22 · U-1166. Focus on Cancel, the background is blocked.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Add | #vdowngrade-01 | In #root · 0, 0, W, H | Backdrop · The screen under the dialog is dimmed, a click closes it · U-1128 |
+| 2 | Add | #vdowngrade-02 | In #root · 621, 309, 478, 318 | C-20 · Dialog "Switch to Free on Jan 24, 2027?" · U-1032–U-1033 |
+| 3 | Add | #vdowngrade-03 | In #vdowngrade-02 · x 642 y 330 h 24 | Content · "Switch to Free on Jan 24, 2027?" (15 px, semibold) · Static |
+| 4 | Add | #vdowngrade-04 | In #vdowngrade-02 · x 642 y 362 h 20 | Content · "Basic stays active until then. After the switch the Free limits apply:" in gray · Static |
+| 5 | Add | #vdowngrade-05 | In #vdowngrade-02 · x 642 y 394 h 112 | Content · four rows of 28, name in gray, value on the right: "Issues" "18 of 250", "Teams" "1 of 2", "Public documents" "0 of 10", "File size" "50 MB per file" · Static |
+| 6 | Add | #vdowngrade-06 | In #vdowngrade-02 · x 642 y 518 h 40 | Content · "Nothing is deleted. Above a limit you keep what you have, but can’t add more." in gray, two lines · Static |
+| 7 | Add | #vdowngrade-07 | In #vdowngrade-02 · x 890 y 578 h 28 | C-09 · button "Cancel", primary button "Switch to Free" · U-1033, U-1166 |
+
+A value above the new limit is danger.ink. It does not block the switch.
+
+<a id="scene-s-22-paydemo"></a>
+
+#### S-22.paydemo · No payment provider
+
+**S-22.paydemo** inherits S-22.billing. Entry FX-05 · VP-01 · A-02 · W-43.24 · U-1128. Focus on Close, the background is blocked.
+
+| Order | Operation | Key | Where and relative to what | Only the changed properties or the full new part |
+| --- | --- | --- | --- | --- |
+| 1 | Add | #vpaydemo-01 | In #root · 0, 0, W, H | Backdrop · The screen under the dialog is dimmed, a click closes it · U-1128 |
+| 2 | Add | #vpaydemo-02 | In #root · 640, 387, 440, 162 | C-20 · Dialog "This is a demo" · U-1032–U-1033 |
+| 3 | Add | #vpaydemo-03 | In #vpaydemo-02 · x 661 y 408 h 24 | Content · "This is a demo" (15 px, semibold) · Static |
+| 4 | Add | #vpaydemo-04 | In #vpaydemo-02 · x 661 y 440 h 40 | Content · "Checkout isn’t enabled here. Deploy your own Parallel and connect a payment provider to use it." in gray, two lines · Static |
+| 5 | Add | #vpaydemo-05 | In #vpaydemo-02 · x 1000 y 500 h 28 | C-09 · primary button "Close" · U-1128 |
+
 ### 11.5. The pop-up layer and all its items
 
 **Layer #root · index of openings.** Each menu or dialog has one definition of its items in 11.3 or 11.4. The index states the calling target, the bounds, the keys of the child rows and the actions. Within a key, nested elements are read too. For each item, the name, mark, keyboard shortcut label or current value are specified, if they are present. An omitted slot is not drawn. Changes to an already open layer continue its original record. A new row without coordinates starts after the previous one. With a single choice, the branch closes back to the original button; with several values and search, the list stays. Only the chosen parameter is updated. A submenu keeps the parent highlight. On the right, the check mark comes first, then the key, and the arrow last.
@@ -10224,6 +10475,10 @@ Opened by the matching U from the table. The anchor side, alignment and offset f
 | S-21.general#vgeneral-05 | U-0068, U-0080 · General | Dialog "Preferences" · 353, 46, 1014, 797 | #vgeneral-06, #vgeneral-25, #vgeneral-59 | U-0615–U-0620 |
 | S-21.appearance#vappearance-05 | U-0616 · Click a section on the left, then Appearance | Dialog "Preferences" · 353, 46, 1014, 797 | #vappearance-06, #vappearance-25, #vappearance-58 | U-0621–U-0624 |
 | S-21.notifications#vnotifications-05 | U-0354 · Click a section on the left, then Notifications | Dialog "Preferences" · 353, 46, 1014, 797 | #vnotifications-06, #vnotifications-25, #vnotifications-61 | U-0626–U-0628 |
+| S-22.plans#vplans-02 | U-0740, U-1168 · All plans, Switch plan…, View all plans, View plans | Dialog "Plans" · 460, 256, 800, 424 | #vplans-03–#vplans-22 | U-1154–U-1157, U-1128 |
+| S-22.checkout#vcheckout-02 | U-0741, U-1154, U-1163, U-1164 · Upgrade now, Upgrade, Try again, Choose Business | Dialog "Upgrade to Basic" · 621, 297, 478, 341 | #vcheckout-03–#vcheckout-11 | U-1158–U-1159, U-1033, U-1128 |
+| S-22.downgrade#vdowngrade-02 | U-1157 · Switch to Free, Switch to Basic | Dialog "Switch to Free on Jan 24, 2027?" · 621, 309, 478, 318 | #vdowngrade-03–#vdowngrade-07 | U-1033, U-1166 |
+| S-22.paydemo#vpaydemo-02 | U-0667, U-0676, U-0745, U-1155, U-1159 · without a payment provider | Dialog "This is a demo" · 640, 387, 440, 162 | #vpaydemo-03–#vpaydemo-05 | U-1128 |
 
 **Layer #vcpriority-03 · Priority.** S-01.cpriority, U-0276 over the item "Priority" in #vctx-04 for COR-220. The overlap with the parent to check is 1, the top is 4 higher. Inside, 170 in width, field 36 and gap 4, five rows of 32, 4 at the bottom, two edges of 1. Total height 206. The empty field gets focus, the selected value is always visible. After the choice, focus is on the original row without the list jumping.
 
@@ -10253,6 +10508,8 @@ Opened by the matching U from the table. The anchor side, alignment and offset f
 | S-15.pending#actions | U-0830, right-click, Shift F10 or More | "Resend invite", "Copy invite link", separator, "Revoke invite". Copying only in the allowed mode of an active link. After revocation the address is excluded | Resending creates a new ticket and closes the previous one, cancellation goes through confirmation |
 | S-22.members#role | U-1105, U-1106, More of the member | "Change role…" → Admin, Member, Guest, below for Guest the field "Team". Separator, "Remove from workspace…". For a protected owner the reason "Transfer ownership first" | Cancel, Save or Remove member, K-61 or K-62. The membership of the target project is updated |
 | S-22.import#review | U-1120 or the start of a transfer, C-20 720 | "Import issues", "Choose file", "Match columns", table of the first 20 rows, errors by number, "Cancel", "Import valid rows". After the start, counters of accepted and skipped, "Cancel transfer", "Download errors", "Undo import" | K-76 and K-95. The work survives closing. Cancellation does not delete changed copies |
+| S-22.paid#scheduled | U-1166, or a cancellation in the portal | The plan card with "Basic plan" and "Changes to Free on Jan 24, 2027 · 1 user", buttons "Keep Basic" and "Manage", without "Switch plan…". The upgrade card stays | U-1167 removes the switch. On the date J-07 applies the new plan |
+| S-02.limit#others | LIMIT_REACHED for another resource | The same text by its resource near the action: "Teams limit reached (2)." in the form of a new team, "File size limit reached (50 MB)." near the file, "Public documents limit reached (10)." in Share. Then "View plans" or "Contact your workspace owner" | U-1168. The input is kept, nothing is created |
 | S-10.filled#conflict | U-1124 on a concurrent change, C-20 720 | "This text changed", "Your version" on the left, "Latest version" on the right, both scroll. Below "Cancel", "Use latest", "Keep mine" | On a new concurrent change the comparison opens again. Cancel keeps the user's own text and the conflict state |
 | S-02.ready#unknown | U-1123, inside the current form above the buttons | "Checking result…", then "Result unavailable", "Check again". For a confirmed write with a delay "Saved. Delivery pending.", "View status" and Close | No second Create until this is resolved. The record is unavailable after revocation, the waiting field is cleared |
 | S-01.all#denied | Navigation to an address without permission, or deletion of the parent | A hidden target gives S-14.page. A known section without permission: C-28 centered with "You don’t have access to this section." and "Back". A closed workspace "Workspace unavailable" | U-1128 or U-1140. Without old data and without automatic choice of another tenant |
@@ -10517,7 +10774,8 @@ The public installation works without a model, without GitHub and Google keys an
 | AI: sending to Agent, Ask Agent, Build, Write with Agent, Import with Agent, AI filter, composing an automation in words | This is a demo | AI isn’t enabled here. Deploy your own Parallel and connect a model to use it. | Close |
 | Connecting GitHub | This is a demo | GitHub isn’t enabled here. Deploy your own Parallel and add your GitHub app keys to use it. | Close |
 | Continue with Google | This is a demo | Google sign-in isn’t enabled here. Deploy your own Parallel and add your Google keys to use it. | Close |
-| Plan purchase and trial period | This is a demo | Checkout isn’t enabled here. Deploy your own Parallel and connect a payment provider to use it. | Close |
+| Plan purchase, trial period and credits, S-22.paydemo | This is a demo | Checkout isn’t enabled here. Deploy your own Parallel and connect a payment provider to use it. | Close |
+| Contact sales without a sales address | This is a demo | Sales contact isn’t enabled here. Deploy your own Parallel and add your sales email to use it. | Close |
 | Slack, Figma, Notion | Not included in this demo | Slack isn’t part of this demo. For other services their name is substituted. | Close |
 
 "Deploy your own" in the text of the notice is plain text without a link or a button. Close, Esc and a click outside the dialog close the notice and return focus to the control that called it. The agent page opens without a model too, the notice appears when a message is sent.
@@ -10745,6 +11003,7 @@ The main card 214 has the description "Dispatchers learn about a late vessel fro
 | FX-02 · search | In S-13.results the text is delay, the document was changed at 14:55, COR-214 and two projects at 14:54. Customs import has the summary "Import customs delays", Live tracking has the summary from S-08.first. The internal ID of Live tracking comes before Customs import | Document 4f2a, COR-214, Live tracking, Customs import. S-13.none has the restriction Issues and Ana without assignments. In S-01.no-match the original 18 issues of Core, then Assignee is Ana Costa. The number of hidden ones is 18 |
 | FX-04 · projects | Live tracking, Broker portal, Customs import by rank. The last two are Backlog. The first has start Dec 24, no target, priority 0, status In Progress. The milestone "Beta with two carriers" has no assigned issues. Text and description from S-08.first | Projects with 6, 4 and 0 issues. In S-08.first there are no updates yet. In S-08.overview, "On track" and "The delay feed works for one carrier. The timeline view is next." from Jonas at 14:35. In S-06.list the last publication of this text is at 14:48. The Timeline slice separately includes the changeable dates |
 | FX-05 · team | Jonas is the only active one, 18 issues, three available projects. The team has no local labels, three are inherited. "Last applied" Bug at 14:52, Feature at 14:51. The settings, selected checkboxes and row order are set in S-21 and S-22 | Invite is initially empty. Entering "ana@harbor.example, mira@harbor.example" gives 2 Invited, active still 1. In the negative branch the first address is ana@harbor |
+| FX-05 · plans | One paid seat, Jonas, $12.00 for Basic from Dec 24, 2026 to Jan 24, 2027. 18 of 250 issues, 1 of 2 teams, 0 of 10 public documents. The provider is replaced by a local test receiver. It is enough for every state of W-43.13–W-43.24 | S-22.paypending → S-22.paid with one invoice, or S-22.payfailed without one. The trial ends on Jan 23, 2027. The renewal of Jan 24, 2027 is refused in S-22.overdue, the term is Jan 31, 2027 |
 | FX-05 · agent | In the conversation, COR-214 has Todo before the command, then In Progress. Both values are permitted. The response "I found COR-214. I’ll update its status." in two sentences after 200 and 400 ms. At 600 ms the write, spend $0.03 | After the response $0.97, the result card and Undo, after Undo Todo. The branch of the unpaid start begins with $0.00. External GitHub denotes the agreed repository address, there is no internal code viewing |
 
 ### 15.2. Check card T · scenarios, rules and processes
@@ -10796,7 +11055,7 @@ For each scenario T, all of its steps from the matrix, all U of each step and th
 | T-40 · W-40 · Entering the settings | FX-05 · A-03 | From Workspace settings open Overview and Back to app. W-40.01 | Go from the Workspace menu to the settings and return to the previous page without losing context | A change of the active Workspace | Q-14 before and after, navigation and the check of R-04. Focus, Back, F5 and values per 12.4 |
 | T-41 · W-41 · Issues and projects | FX-05, FX-08 · A-03 | Create the label Hotfix, update a template, set an update reminder. W-41.01–W-41.08 | Create a label, a template or change the updates rule. The permitted new option is available in the corresponding list | The new label in a neighboring Workspace | Q-14 before and after, navigation and the check of R-29. Focus, Back, F5 and values per 12.4 |
 | T-42 · W-42 · Features | FX-05 · A-03 | Turn a permitted switch on and off. W-42.01, W-42.03, W-42.06, W-42.11 | Change a shared switch. Turning it off hides the applicable feature without deleting data. | A working screen appearing outside the agreed scope | Q-14 before and after, navigation and the check of R-32. Focus, Back, F5 and values per 12.4 |
-| T-43 · W-43 · Administration | FX-05 · A-03, A-02 | Go through each tab. Invitation, settings, API, import, export and payment separately. W-43.01–W-43.12 | View the available administration sections. Change the permitted parameters and compare the result after a repeated read. Billing is only for the owner | Access of a non-owner to checkout or disclosure of a secret | Q-15 before and after, navigation and the check of R-25, R-32. History and the number of effects, replay and a second session |
+| T-43 · W-43 · Administration | FX-05 · A-03, A-02 | Go through each tab. Invitation, settings, API, import, export and payment separately. W-43.01–W-43.24 | View the available administration sections. Change the permitted parameters and compare the result after a repeated read. Billing is only for the owner | Access of a non-owner to checkout or disclosure of a secret | Q-15 before and after, navigation and the check of R-25, R-32. History and the number of effects, replay and a second session |
 | T-44 · W-44 · Team overview | FX-05 · A-03 | Open Core from Teams, choose Team settings, return. W-44.01 | Open the Core overview and the needed team section. The chosen team does not change when moving between its tabs | Management of another team | Q-14 before and after, navigation and the check of R-04. Focus, Back, F5 and values per 12.4 |
 | T-45 · W-45 · Team pages | FX-05, FX-08 · A-03 | Add a status, create a template and set a recurrence. Wait for one due time and repeat the run. W-45.01–W-45.07, W-45.09–W-45.11 | Change the statuses, set up recurrence and a template. The next occurrence creates one issue in Core, the neighboring team does not change | A change of previous issues caused by a template change, or two occurrences | Q-16 before and after, navigation and the check of R-28, R-29, R-30. History and the number of effects, replay and a second session |
 | T-51 · R-01 · K-10, K-83 | FX-07 | 20 parallel different intents with 226 as the last issued number, the limit is free | Exactly 227…246 without a gap | An extra record or a breach of scope | A repeated read with permissions, the number of facts, no forbidden effect |
@@ -10830,7 +11089,7 @@ For each scenario T, all of its steps from the matrix, all U of each step and th
 | T-79 · R-29 · K-68 | FX-05 | Delete the last record of a category. Then create a second one and explicitly choose the replacement | The first attempt is rejected, on the second all issues are reassigned | An extra record or a breach of scope | A repeated read with permissions, the number of facts, no forbidden effect |
 | T-80 · R-30 · J-02 | FX-05 | Two simultaneous runs of one due time, then downtime of three due times | One result per due time. After the downtime one more, only for the last due time | An extra record or a breach of scope | A repeated read with permissions, the number of facts, no forbidden effect |
 | T-81 · R-31 · Q-03, J-02 | FX-08 | Open the day 2027-02-09 in Europe/Kyiv and America/New_York | Both see Feb 9, 2027, the original day is the same | An extra record or a breach of scope | A repeated read with permissions, the number of facts, no forbidden effect |
-| T-82 · R-32 · K-10, K-27, K-71, K-85 | FX-07 | Create the 250th, try to create the 251st, change the 250th | New growth is closed. The existing one is available, LIMIT_REACHED on the 251st | An extra record or a breach of scope | A repeated read with permissions, the number of facts, no forbidden effect |
+| T-82 · R-32 · K-10, K-27, K-71, K-85 | FX-07 | Create the 250th, try to create the 251st, change the 250th | New growth is closed. The existing one is available, LIMIT_REACHED on the 251st, S-02.limit keeps the form | An extra record or a breach of scope | A repeated read with permissions, the number of facts, no forbidden effect |
 | T-101 · Isolation P-02, Q-01–Q-18 | FX-08 | After reading in Harbor open North, request a direct Delta Bay ID in search, counters, export, a file, a suggestion and a receipt replay | Only the permitted scope, a foreign target is as unavailable as an absent one. After revocation the cache is not shown | A name, row, counter result or attachment of the previous scope | Compare the reads of Guest, Member and a member of another company before and after revocation, check the emails |
 | T-102 · Authority P-01–P-12, K-60–K-62, K-93 | FX-08, FX-07 | For each actor/action pair check a permitted and a forbidden call. Remove the project assignment, try to raise your own role, transfer the team, then the company with repeated confirmation | Refusal before the action, the email N-08 only on an accepted revocation. The assignment of the neighboring project is intact. Exactly one owner, the previous one until consent | Self-assignment, transfer of a stronger permission, revocation from another scope | Matrix 03, the IAM log and reading by both sides |
 | T-103 · Sign-in K-01, K-02, K-05, K-91, K-96 | FX-01, FX-09 | The current and old attempts, a wrong code 5 times, a new session after setup, a mandatory factor, Google refusal. Call Admin from a wrong client and with an expired session | One allowed session only after full confirmation. A new link cancels the old one. On a temporary 503 from the check, the current session can be checked again | Sign-in through someone else's attempt, early disclosure of registration, writing the code to the log | The states W-01, W-02 and the check responses. The 11th request per IP within an hour and the 6th send to an address are limited |
@@ -10843,8 +11102,8 @@ For each scenario T, all of its steps from the matrix, all U of each step and th
 | T-110 · Deletion E-01, K-09, J-04 | FX-08, FX-09 | When closing the last Workspace, check the prohibition without org.projects:admin. In different runs, restore at 719 h, miss 720 h, replay the deletion event | Access is closed at once. Within the term, restoration only of the active request. After the final purge there are no product files, links, rows or jobs of the scope. The platform's separately provided technical evidence remains | Deletion of a neighboring tenant, a second N-09 or an early final event | The choice of organizations, the register of the tenant's resources at zero, the purge status and events |
 | T-111 · Delivery EV-03, J-01, J-03, N-01–N-10 | FX-08, FX-09 | Event replay and a partial refusal for one recipient. Open before 10 minutes, remove the subscription, revoke the permission before sending, close the tab during the agent's response | Each allowed message by the channel from 07 at its due time, one fact per recipient. After reading, the digest is suppressed, accepted recipients are not repeated, an active Snooze returns | Codes and keys in history, an extra email, a notification to the author about an ordinary action of their own | Delivery receipts, counters, the email text, a second session |
 | T-112 · Audit E-14, P-09 | FX-08 | An identical replay of a change, switching between organizations, an internal operator action | A single record of the original fact, the customer has only the allowed projection. Activity is collapsed independently of the original log | Secrets, code content, the private identity of the operator, a change of a historical fact | Compare the allowed history and the anonymized register by the event identifier |
-| T-113 · Availability R-32, E-39 | FX-07, FX-09 | A race for the 250th issue, the second team and the tenth snapshot. Retry when there is no policy, during the reservation and after a confirmed refusal | Of two independent intents of one type, one took the place. When there is no policy, there is no increase. The reservation is returned once. Old data is available | A negative balance, a bypass from import, the agent or the API | Q-15 before and after each step and the counter of objects with reservations |
-| T-114 · Payment K-77, J-07, X-04 | FX-05, FX-09 | Owner starts a purchase, returning before confirmation, two equal signals from the provider, reconciliation. Repeat with non-payment and a downgrade, separately a trial period and cancellation | Exactly one billing line, one N-07, terms only after confirmation. Member has no checkout. After 720 h, one return from the trial period. After 7 days of debt, Free | A charge for Guest, a repeated credit and deletion of objects over the limit | Q-15 and the provider's invoice, a check of the availability of new objects, the policy delivery log |
+| T-113 · Availability R-32, E-39 | FX-07, FX-09 | A race for the 250th issue, the second team and the tenth snapshot. Retry when there is no policy, during the reservation and after a confirmed refusal | Of two independent intents of one type, one took the place. When there is no policy, there is no increase. The reservation is returned once. Old data is available. The counters of S-22.usage match, #others shows the text of each resource | A negative balance, a bypass from import, the agent or the API | Q-15 before and after each step and the counter of objects with reservations |
+| T-114 · Payment K-77, J-07, X-04 | FX-05, FX-09 | Owner starts a purchase, returning before confirmation, two equal signals from the provider, reconciliation. Repeat with non-payment and a downgrade, separately a trial period and cancellation. Go through S-22.plans, S-22.checkout and every return W-43.16–W-43.24, press Continue twice | Exactly one billing line, one N-07, terms only after confirmation. Member has no checkout. After 720 h, one return from the trial period. After 7 days of debt, Free | A charge for Guest, a repeated credit and deletion of objects over the limit | Q-15 and the provider's invoice, a check of the availability of new objects, the policy delivery log |
 | T-115 · Attachments E-35, K-27, X-06 | FX-02, FX-05, FX-09 | Files at the limit and +1 byte for both plans. PDF with a closed channel, a wrong type, a temporary object for 24 h, refusal by the user, removal of the link and replay of the Media event | Only confirmed bytes, the smaller limit is observed, no reading after revocation, cleanup on time, counted from the last link | A working link before confirmation, an extra link on replay or serving through an old link | Comparison of sizes, Q-05, access from a second role, the storage register |
 | T-116 · Editor P-05, E-20–E-22, K-49, K-85 | FX-02, FX-07, FX-08 | A personal document, direct reading, revocation, two versions, publishing a snapshot for 7 days, changing the original, revocation. Including pasting formatted and plain text | The version is unchanged until explicit publication. The snapshot has no files or members. After revocation and at the moment of expiry, 404. On a conflict the local text is intact. Active markup is excluded | Raising the access of a reader, disclosure of a closed parent, loading of executable content | Q-09 by members and Q-17 anonymously, versions after restoration |
 | T-117 · Exchange E-38, K-75, K-76, K-95, J-05 | FX-06, FX-09 | 5,000 and 5,001 rows. Import of ext-17, a duplicate and a wrong link. A queue pause in the middle, retry, an edit of the copy, rollback, revocation of the permission | A small export at once, a large one through N-06, closed after 7 days. One new copy, the duplicate is skipped, the error points to the specific row. After an edit the record is not deleted by the rollback | Continuation during a prohibition, giving an old file to a subject whose access is revoked, a repeated row | Q-18, the number of IDs, the error list and a check of different sessions |
@@ -11072,8 +11331,18 @@ Each row has exactly two base combinations. VP-01 means Light, VP-02 means Dark.
 | T-43 | S-22.api · W-43.08 · U-0734–U-0737 | FX-05 · A-03 · VP-01/02 | #vapi-03 · x 673 y 73 h 32 · "API" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
 | T-43 | S-22.apps · W-43.09 | FX-05 · A-03 · VP-01/02 | #vapps-03 · x 673 y 73 h 32 · "Applications" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
 | T-43 | S-22.billing · W-43.10 · U-0740–U-0742 | FX-05 · A-02 · VP-01/02 | #vbilling-04 · x 673 y 73 h 32 · "Billing" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
-| T-43 | S-22.usage · W-43.11 · U-0743, U-0745–U-0746 | FX-05 · A-02 · VP-01/02 | #vusage-03 · x 673 y 73 h 32 · "Usage & limits" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.usage · W-43.11 · U-0743, U-0745–U-0746, U-1168 | FX-05 · A-02 · VP-01/02 | #vusage-03 · x 673 y 73 h 32 · "Usage & limits" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
 | T-43 | S-22.import · W-43.12 · U-0748–U-0749 | FX-05 · A-03 · VP-01/02 | #vimport-03 · x 661 y 73 h 32 · "Import & export" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.plans · W-43.13 · U-1154–U-1157 | FX-05 · A-02 · VP-01/02 | #vplans-02 · 460, 256, 800, 424 · Dialog "Plans" → Focus on the first available button of a plan → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.checkout · W-43.14 · U-1158–U-1159 | FX-05 · A-02 · VP-01/02 | #vcheckout-02 · 621, 297, 478, 341 · Dialog "Upgrade to Basic" → Focus on Continue → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.paypending · W-43.16 · U-0740, U-1160 | FX-05 · A-02 · VP-01/02 | #vpaypending-01 · x 678 y 252 h 20 · "Payment pending" → Top of the content, the active section is visible on the left → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.paid · W-43.17 · U-0740–U-0742, U-1161–U-1162, U-1167 | FX-05 · A-02 · VP-01/02 | #vbilling-08 · x 678 y 170 h 20 · "Basic plan" → Top of the content, the active section is visible on the left → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.payfailed · W-43.18 · U-0740, U-1163 | FX-05 · A-02 · VP-01/02 | #vpayfailed-01 · x 678 y 252 h 20 · "The payment did not go through." → Top of the content, the active section is visible on the left → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.trial · W-43.20 · U-0740, U-1164 | FX-05 · A-02 · VP-01/02 | #vbilling-08 · x 678 y 170 h 20 · "Business trial" → Top of the content, the active section is visible on the left → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.overdue · W-43.21 · U-0740, U-1161–U-1162, U-1165 | FX-05 · A-02 · VP-01/02 | #voverdue-01 · x 678 y 252 h 20 · "Payment overdue" → Top of the content, the active section is visible on the left → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.downgrade · W-43.22 · U-1166 | FX-05 · A-02 · VP-01/02 | #vdowngrade-02 · 621, 309, 478, 318 · Dialog "Switch to Free on Jan 24, 2027?" → Focus on Cancel → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-22.paydemo · W-43.24 · U-1128 | FX-05 · A-02 · VP-01/02 | #vpaydemo-02 · 640, 387, 440, 162 · Dialog "This is a demo" → Focus on Close → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
+| T-43 | S-02.limit · W-43.23 · U-1168 | FX-07 · A-03 · VP-01/02 | #vfailed · x 505 y 286 h 20 · "Issues limit reached (250)." → Focus on View plans, the text of the form stays → Q-15 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
 | T-44 | S-22.team · W-44.01 · U-0750–U-0751 | FX-05 · A-03 · VP-01/02 | #vteam-04 · x 673 y 73 h 32 · "Core" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
 | T-45 | S-22.tgeneral · W-45.01 · U-0752–U-0755 | FX-05 · A-03 · VP-01/02 | #vtgeneral-03 · x 253 y 17 h 28 · "Core" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
 | T-45 | S-22.tmembers · W-45.02 · U-0756–U-0757 | FX-05 · A-03 · VP-01/02 | #vtmembers-03 · x 253 y 17 h 28 · "Core" → Top of the content, the active section is visible on the left → Q-14 | Text and dimensions from 11, U to the end, facts and permissions | Blocking |
@@ -11092,7 +11361,7 @@ Each row has exactly two base combinations. VP-01 means Light, VP-02 means Dark.
 
 | ID | Where applied | Basis | Decision or open question | What it affects | Acceptance criterion or condition for the decision |
 | --- | --- | --- | --- | --- | --- |
-| DEC-01 | Source material, 08 and 11 | The source map gives 233 steps, some removed by decision DEC-12. Detailed visual descriptions exist for 209. One Fill in changed the demo example | The sizes of SRC-02 are accepted for VP-01. The map has 201 single links to a snapshot and 5 groups. S-01.all, S-04.page, S-08.overview are marked as additions. The coordinates of all three are given in SRC-02. The 24 additionally designed states are listed in 11.2. Fill in is replaced by direct entry of FX values, not by a separate product command | The boundary of the mandatory interface | Check by S and U, T-01–T-45 |
+| DEC-01 | Source material, 08 and 11 | The source map gives 233 steps, some removed by decision DEC-12. Detailed visual descriptions exist for 209. One Fill in changed the demo example | The sizes of SRC-02 are accepted for VP-01. The map has 201 single links to a snapshot and 5 groups. S-01.all, S-04.page, S-08.overview are marked as additions. The coordinates of all three are given in SRC-02. The 30 additionally designed states are listed in 11.2. The payment page and the return without payment have no scene, W-43.15 and W-43.19. Fill in is replaced by direct entry of FX values, not by a separate product command | The boundary of the mandatory interface | Check by S and U, T-01–T-45 |
 | DEC-02 | Platform project and Workspace | In the product domain, Project groups issues. On the platform, a project defines isolation | A Workspace corresponds to one platform project. The tracker Project is E-16. A separate scope by link, for the API and in background work | Permissions, addresses and parent links | T-101, T-105, T-107 |
 | DEC-03 | S-19, W-01, W-02 | An early message about an unknown address and external confirmation do not prove the right to a session | "No account uses this email." and an existing account are shown only after the address is proven. Access after all required IAM steps, additional methods by configuration | Data leak, second factor and sign-in | T-103, T-105 |
 | DEC-04 | S-15 and S-22.security | In the source caption, a shared link and a domain promised immediate sign-in | P-07 applies. Only a verified platform account, an addressed ticket or an approved request. The link itself does not grant membership. Access to the Workspace and the organization seat are counted separately | Settings texts, K-59 and K-88, revocation | T-102, T-104 |

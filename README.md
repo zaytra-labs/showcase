@@ -13,7 +13,14 @@ Paste this into your coding agent. It downloads only the `parallel` folder, with
 ```text
 Run `npx giget@latest gh:zaytra-labs/showcase/projects/parallel parallel`,
 then read parallel/AGENTS.md and build the product it describes.
+
+You may install dependencies, start Docker, run tests and commit locally
+in the created project. Don't push. Don't ask me to approve the specs or
+the stages: decide, record the decision and continue. Stop only if
+a required file or tool is missing.
 ```
+
+You need Node.js 22.18 or newer, npm 11, Docker with Compose and an agent that can control a browser.
 
 For another project, replace `parallel` with its folder name in all three places.
 
