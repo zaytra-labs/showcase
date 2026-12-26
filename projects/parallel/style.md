@@ -291,7 +291,7 @@ On a gray field, compact navigation on the left, on the right an almost white pl
 | C-17 | [TabBar](#part-17) · Ready slices of one list. | A workspace's own tab is a saved view. | S-01, S-02, S-03, S-06, S-07, S-08, S-09, S-11, S-12, S-13, S-15, S-17 | Standalone |
 | C-18 | [ViewButtons](#part-18) · Filter, display and side panel of the list. | Without the Side panel button where there is no panel. | S-01, S-02, S-03, S-06, S-07, S-09, S-13, S-15, S-17 | Standalone |
 | C-19 | [Menu](#part-19) · A list of actions or values. | Action menu, choice of one, choice of several with checkboxes, context, nested. | S-01, S-02, S-04, S-05, S-06, S-07, S-08, S-10, S-11, S-12, S-17 | Standalone |
-| C-20 | [Dialog](#part-20) · A dialog that requires a decision. | Form, confirmation, date choice. No dimming for the command menu. | S-01, S-02, S-04, S-05, S-06, S-07, S-08, S-10, S-11, S-12, S-15, S-17, S-21 | Standalone |
+| C-20 | [Dialog](#part-20) · A dialog that requires a decision. | Form, confirmation, date choice. No dimming for the command menu. | S-01, S-02, S-04, S-05, S-06, S-07, S-08, S-10, S-11, S-12, S-15, S-17, S-21, S-22 | Standalone |
 | C-21 | [CommandPalette](#part-21) · Any action from the keyboard. | For one issue, for the selected ones, general, choice of a value as the second step. | S-01, S-04 | C-20 |
 | C-22 | [Toast](#part-22) · Says what happened and lets the person undo. | Success, error, with the Undo action, with a link. | S-01, S-02, S-04, S-11 | Standalone |
 | C-23 | [IssueRow](#part-23) · One issue in a list. | Regular, nested, selected. On the board it is replaced by a card as described in 10.7. | S-01, S-02, S-03, S-08, S-11 | Standalone |
